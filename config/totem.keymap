@@ -557,56 +557,56 @@
         combo_undo {
             timeout-ms = <30>;
             require-prior-idle-ms = <150>;
-            layers = <BASE QWERTY CANARY>;
+            layers = <BASE>;
             key-positions = <1 2>;
             bindings = <&kp LG(Z)>;
         };
         combo_redo {
             timeout-ms = <30>;
             require-prior-idle-ms = <150>;
-            layers = <BASE QWERTY CANARY>;
+            layers = <BASE>;
             key-positions = <2 3>;
             bindings = <&os_redo>;
         };
         combo_cut {
             timeout-ms = <30>;
             require-prior-idle-ms = <150>;
-            layers = <BASE QWERTY CANARY>;
+            layers = <BASE>;
             key-positions = <21 22>;
             bindings = <&kp LG(X)>;
         };
         combo_copy {
             timeout-ms = <30>;
             require-prior-idle-ms = <150>;
-            layers = <BASE QWERTY CANARY>;
+            layers = <BASE>;
             key-positions = <22 23>;
             bindings = <&kp LG(C)>;
         };
         combo_paste {
             timeout-ms = <30>;
             require-prior-idle-ms = <150>;
-            layers = <BASE QWERTY CANARY>;
+            layers = <BASE>;
             key-positions = <23 24>;
             bindings = <&kp LG(V)>;
         };
         combo_paste_clip {
             timeout-ms = <30>;
             require-prior-idle-ms = <150>;
-            layers = <BASE QWERTY CANARY>;
+            layers = <BASE>;
             key-positions = <22 24>;
             bindings = <&os_clip>;
         };
         combo_paste_txt {
             timeout-ms = <30>;
             require-prior-idle-ms = <150>;
-            layers = <BASE QWERTY CANARY>;
+            layers = <BASE>;
             key-positions = <21 24>;
             bindings = <&kp LG(LS(V))>;
         };
         combo_select_all {
             timeout-ms = <30>;
             require-prior-idle-ms = <150>;
-            layers = <BASE QWERTY CANARY>;
+            layers = <BASE>;
             key-positions = <21 25>;
             bindings = <&kp LG(A)>;
         };
@@ -632,14 +632,14 @@
              * 150 ms it lost to the UY -> UE adaptive). 20 ms, so a buy/guy
              * u-y roll types letters. */
             timeout-ms = <20>;
-            layers = <BASE QWERTY CANARY>;
+            layers = <BASE>;
             key-positions = <7 8>;
             bindings = <&kp MINUS>;
         };
         /* v22: ! is Y+; only (Q+W removed). 20 ms, no prior-idle. */
         combo_exlm_r {
             timeout-ms = <20>;
-            layers = <BASE QWERTY CANARY>;
+            layers = <BASE>;
             key-positions = <8 9>;
             bindings = <&kp EXCL>;
         };
@@ -650,7 +650,7 @@
         combo_grave {
             timeout-ms = <30>;
             require-prior-idle-ms = <150>;
-            layers = <BASE QWERTY CANARY>;
+            layers = <BASE>;
             key-positions = <26 27>; /* v21.4: K+H (was J+L) */
             bindings = <&kp GRAVE>;
         };
@@ -667,58 +667,60 @@
          * the outer key 31; v21: back under O).
          */
         combo_bspc {
-            /* v15: no layers line, so I+O is Backspace on every layer. */
+            /* v26.7: I+O Backspace is Colemak-DH only. On QWERTY
+             * these positions are L+; and must type letters. */
             timeout-ms = <30>;
             require-prior-idle-ms = <150>;
+            layers = <BASE>;
             key-positions = <18 19>;
             bindings = <&kp BSPC>;
         };
         combo_equal {
             timeout-ms = <30>;
             require-prior-idle-ms = <150>;
-            layers = <BASE QWERTY CANARY>;
+            layers = <BASE>;
             key-positions = <17 18>;
             bindings = <&kp EQUAL>;
         };
         combo_at {
             timeout-ms = <30>;
             require-prior-idle-ms = <150>;
-            layers = <BASE QWERTY CANARY>;
+            layers = <BASE>;
             key-positions = <13 14>;
             bindings = <&kp AT>;
         };
         combo_mute {
             timeout-ms = <30>;
             require-prior-idle-ms = <150>;
-            layers = <BASE QWERTY CANARY>;
+            layers = <BASE>;
             key-positions = <15 16>; /* v21.4: M+N, Teams mic */
             bindings = <&os_mute>;
         };
         combo_dictate {
             timeout-ms = <30>;
             require-prior-idle-ms = <150>;
-            layers = <BASE QWERTY CANARY>;
+            layers = <BASE>;
             key-positions = <24 25>; /* v21.4: D+V, dictation */
             bindings = <&os_dictate>;
         };
         combo_dquote {
             timeout-ms = <30>;
             require-prior-idle-ms = <150>;
-            layers = <BASE QWERTY CANARY>;
+            layers = <BASE>;
             key-positions = <27 28>;
             bindings = <&kp DQT>;
         };
         combo_caps_word {
             timeout-ms = <30>;
             require-prior-idle-ms = <150>;
-            layers = <BASE QWERTY CANARY>;
+            layers = <BASE>;
             key-positions = <12 17>; /* S+E: the Leeloo's hold-both-Shifts */
             bindings = <&caps_word>;
         };
         combo_caps_word_tn {
             timeout-ms = <30>;
             require-prior-idle-ms = <150>;
-            layers = <BASE QWERTY CANARY>;
+            layers = <BASE>;
             key-positions = <13 16>; /* v21: T+N, as on the Leeloo */
             bindings = <&caps_word>;
         };
@@ -729,6 +731,7 @@
          */
         combo_caps_pinky {
             timeout-ms = <35>;
+            /* Same outer pinkies on every alpha layout. */
             layers = <BASE QWERTY CANARY>;
             key-positions = <20 31>;
             bindings = <&caps_word>;
@@ -740,7 +743,10 @@
          * The pinky hold is momentary and does not.
          */
         combo_nav_sticky {
+            /* v26.7: L+U+Y sticky Nav is Colemak-DH only (on QWERTY
+             * these positions are U+I+O). */
             timeout-ms = <70>;
+            layers = <BASE>;
             key-positions = <6 7 8>;
             bindings = <&nav_lock NAV>;
         };
@@ -748,7 +754,7 @@
         combo_console {
             timeout-ms = <30>;
             require-prior-idle-ms = <150>;
-            layers = <BASE QWERTY CANARY>;
+            layers = <BASE>;
             key-positions = <27 29>;
             bindings = <&console_log>;
         };
@@ -810,11 +816,11 @@
         qwerty_layer {
             label = "QWERTY";
             bindings = <
-                &hyp_l LC(LA(LGUI)) Q  &ak_w  &kp E  &kp R  &kp T
-                &ak_y  &kp U  &kp I  &kp O  &ak_p
-                &a_nav NAV A  &hrm_l LALT S  &hrm_l LSHFT D  &qw_f LGUI 0  &hrm_in_l LCTRL G
-                &hrm_in_r RCTRL H  &qw_j RGUI 0  &hrm_r RSHFT K  &qw_l RALT 0  &kp SEMI
-                &trans  &hyp_l LS(LC(LA(LGUI))) Z  &ak_x  &kp C  &ak_v  &kp B
+                &hyp_l LC(LA(LGUI)) Q  &kp W  &kp E  &kp R  &kp T
+                &kp Y  &kp U  &kp I  &kp O  &kp P
+                &a_nav NAV A  &hrm_l LALT S  &hrm_l LSHFT D  &hrm_l LGUI F  &hrm_in_l LCTRL G
+                &hrm_in_r RCTRL H  &hrm_r RGUI J  &hrm_r RSHFT K  &hrm_r RALT L  &kp SEMI
+                &trans  &hyp_l LS(LC(LA(LGUI))) Z  &kp X  &kp C  &kp V  &kp B
                 &kp N  &kp M  &kp COMMA  &kp DOT  &trans  &trans
                 &trans  &trans  &trans
                 &trans  &trans  &trans
@@ -824,12 +830,12 @@
         canary_layer {
             label = "Canary";
             bindings = <
-                &hyp_l LC(LA(LGUI)) Q  &ak_l  &ak_y  &ak_p  &kp B
-                &kp Z  &ak_f  &kp O  &kp U  &kp SEMI
+                &hyp_l LC(LA(LGUI)) Q  &kp L  &kp Y  &kp P  &kp B
+                &kp Z  &kp F  &kp O  &kp U  &kp SEMI
                 &a_nav NAV C  &hrm_l LALT R  &hrm_l LSHFT S  &hrm_l LGUI T  &hrm_in_l LCTRL G
                 &hrm_in_r RCTRL M  &hrm_r RGUI N  &hrm_r RSHFT E  &hrm_r RALT I  &kp A
-                &trans  &mt_w LS(LC(LA(LGUI))) 0  &ak_j  &ak_v  &kp D  &kp K
-                &ak_x  &kp H  &kp COMMA  &kp DOT  &trans  &trans
+                &trans  &hyp_l LS(LC(LA(LGUI))) W  &kp J  &kp V  &kp D  &kp K
+                &kp X  &kp H  &kp COMMA  &kp DOT  &trans  &trans
                 &trans  &trans  &trans
                 &trans  &trans  &trans
             >;
