@@ -49,6 +49,12 @@ config ZMK_BEHAVIOR_EXP_BSPC
     bool
     default $(dt_compat_enabled,$(DT_COMPAT_ZMK_BEHAVIOR_EXP_BSPC))
 
+DT_COMPAT_ZMK_BEHAVIOR_BSPC_HOLD := zmk,behavior-bspc-hold
+
+config ZMK_BEHAVIOR_BSPC_HOLD
+    bool
+    default $(dt_compat_enabled,$(DT_COMPAT_ZMK_BEHAVIOR_BSPC_HOLD))
+
 DT_COMPAT_ZMK_BEHAVIOR_NAV_LOCK := zmk,behavior-nav-lock
 
 config ZMK_BEHAVIOR_NAV_LOCK

@@ -30,3 +30,8 @@ properties:
       - "selword"
       - "selline"
       - "enter"
+      - "wleft"
+      - "wright"
+      - "mute"
+      - "dictate"
+      - "desktops"

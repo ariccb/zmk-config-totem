@@ -79,16 +79,19 @@
             compatible = "zmk,behavior-adaptive-key";
             #binding-cells = <0>;
             bindings = <&kp Y>;
-            /* UY -> UE */
-            uy { trigger-keys = <U>; max-prior-idle-ms = <350>; bindings = <&kp E>; };
+            /* UY -> UE, except after B or G so buy/guy keep uy.
+             * "guess"/"guest" start as "guys"; a contiguous next S or T
+             * is corrected by autocorrect (guyss -> guess, guyst -> guest).
+             * A space or other non-letter after "guys" ends that typo. */
+            uy {
+                trigger-keys = <U>;
+                except-pre-trigger-keys = <B G>;
+                max-prior-idle-ms = <350>;
+                bindings = <&kp E>;
+            };
         };
 
-        ak_sl: ak_sl {
-            compatible = "zmk,behavior-adaptive-key";
-            #binding-cells = <0>;
-            bindings = <&kp FSLH>;
-            /* E/ -> E, */
-            e_comma { trigger-keys = <E>; max-prior-idle-ms = <350>; bindings = <&kp COMMA>; };
-        };
+        /* v13: ak_sl (E/ -> E,) removed. Position 30 is Backspace now
+         * and / is the right inner thumb, a plain hold-tap. */
     };
 };

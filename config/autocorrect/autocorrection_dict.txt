@@ -498,3 +498,13 @@ verticies     -> vertices
 whereever     -> wherever
 wherre        -> where
 wierd         -> weird
+## v26.5/v26.6: U+Y after G stays "uy", so typing "guess" / "guest" first
+## produces "guys". The next S or T corrects it, but only as a contiguous
+## typo (guyss / guyst). Entries are not ':'-anchored: a leading ':' would
+## miss "guess" at the start of input, and a trailing ':' would miss
+## "guessing" (the second S must fire immediately). A space or other
+## word break in the typo buffer (including a Space thumb press before
+## the hold-tap emits SPACE) prevents a match, so "guys that" and
+## "guys said" stay unchanged. "guys" alone is unchanged.
+guyss         -> guess
+guyst         -> guest

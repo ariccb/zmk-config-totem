@@ -15,7 +15,7 @@
  * Redo, clipboard history, browser back/forward, current-app windows, and
  * the app switcher are not a pure swap (Ctrl+Y versus Cmd+Shift+Z, Win+V
  * versus Alt+Shift+Cmd+Space, Alt+arrows versus Cmd+[ / Cmd+] / Cmd+Right,
- * Alt+` versus Control+Down, Alt+Tab versus Cmd+Tab, Win+Alt versus
+ * Win+Tab versus Control+Down, Alt+Tab versus Cmd+Tab, Win+Alt versus
  * Cmd+Alt). Those behaviors send the finished chord with os_passthrough
  * set so this listener leaves it alone. The app switcher holds its
  * modifier until release and taps Tab once. The inner left thumb's
@@ -55,7 +55,10 @@
 #include <zmk/behavior.h>
 #include <zmk/event_manager.h>
 #include <zmk/events/keycode_state_changed.h>
+#include <zmk/events/layer_state_changed.h>
+#include <zmk/keymap.h>
 #include <zmk/keys.h>
+#include <zmk/hid.h>
 
 #include <dt-bindings/zmk/hid_usage.h>
 #include <dt-bindings/zmk/hid_usage_pages.h>
@@ -82,6 +85,11 @@ enum os_command {
     OS_SELWORD,
     OS_SELLINE,
     OS_ENTER,
+    OS_WLEFT,
+    OS_WRIGHT,
+    OS_MUTE,
+    OS_DICTATE,
+    OS_DESKTOPS,
 };
 
 struct behavior_os_mode_config {
@@ -90,6 +98,7 @@ struct behavior_os_mode_config {
 
 struct behavior_os_mode_data {
     bool held;
+    bool masked; /* v21: Alt hidden for a Windows word jump */
     uint32_t keycode;
 };
 
@@ -231,8 +240,8 @@ static uint32_t chord_for(uint8_t command) {
     case OS_FWD_BR:
         return windows_mode ? LA(RIGHT) : LG(RBKT);
     case OS_APPS:
-        /* Current-app windows: Mac App Exposé, Windows Alt+` (grave). */
-        return windows_mode ? LA(GRAVE) : LC(DOWN);
+        /* Windows: Mac App Exposé (Control+Down), Windows Task View (Win+Tab). */
+        return windows_mode ? LG(TAB) : LC(DOWN);
     case OS_TAB_PREV:
         /* Ctrl+Shift+Tab on both Mac and Windows. */
         return LC(LS(TAB));
@@ -242,6 +251,16 @@ static uint32_t chord_for(uint8_t command) {
     case OS_ENTER:
         /* Cmd+Enter on Mac, Ctrl+Enter on Windows. */
         return windows_mode ? LC(ENTER) : LG(ENTER);
+    case OS_MUTE:
+        /* v21.4: Teams mic. Cmd+Shift+M on Mac, Win+Alt+K on Windows. */
+        return windows_mode ? LG(LA(K)) : LG(LS(M));
+    case OS_DICTATE:
+        /* v21.4: Win+H on Windows. On Mac, Ctrl+Option+F18, set as the
+         * custom Dictation shortcut in System Settings. */
+        return windows_mode ? LG(H) : LC(LA(F18));
+    case OS_DESKTOPS:
+        /* v22: Mission Control on Mac, Task View on Windows. */
+        return windows_mode ? LG(TAB) : LC(UP);
     default:
         return 0;
     }
@@ -253,10 +272,35 @@ static uint32_t chord_for(uint8_t command) {
  * modifier is stored so release uses the same key if the
  * mode changes while the thumb is held.
  */
+/*
+ * v22.1: while the switcher is held, Nav stays on even if A is let go
+ * first, so the right-hand Nav arrows move inside the Cmd+Tab / Alt+Tab
+ * switcher instead of typing base letters (Cmd+N, Cmd+E...) that close
+ * it. Nav is only forced back on after A drops it, and only that forced
+ * Nav is turned off when the thumb is released. Must match NAV in
+ * totem.keymap.
+ */
+#define TOTEM_NAV_LAYER 4
+static bool switch_active;
+static bool switch_nav;
+
+static int app_switch_layer_listener(const zmk_event_t *eh) {
+    if (switch_active && as_zmk_layer_state_changed(eh) != NULL &&
+        !zmk_keymap_layer_active(TOTEM_NAV_LAYER)) {
+        switch_nav = true;
+        zmk_keymap_layer_activate(TOTEM_NAV_LAYER, false);
+    }
+    return ZMK_EV_EVENT_BUBBLE;
+}
+
+ZMK_LISTENER(behavior_os_mode_switch, app_switch_layer_listener);
+ZMK_SUBSCRIPTION(behavior_os_mode_switch, zmk_layer_state_changed);
+
 static int press_app_switch(struct behavior_os_mode_data *data,
                             struct zmk_behavior_binding_event event) {
     uint32_t mod = windows_mode ? LALT : LGUI;
 
+    switch_active = true;
     data->held = true;
     data->keycode = mod;
     send_encoded(mod, event, true);
@@ -334,6 +378,26 @@ static int on_keymap_binding_pressed(struct zmk_behavior_binding *binding,
         return press_selword(event);
     case OS_SELLINE:
         return press_selline(event);
+    case OS_WLEFT:
+    case OS_WRIGHT: {
+        /* v21: Nav Left/Right. On Windows with Alt held (home-row mod or
+         * the Tab thumb), Alt is masked and the arrow goes out with Ctrl,
+         * a word jump (Alt+arrows moves windows there). Shift stays, so
+         * Shift+Alt selects by word. Held, it repeats; released, Alt is
+         * back. Mac and Alt-less presses are the plain arrow. */
+        uint32_t arrow = config->command == OS_WLEFT ? LEFT : RIGHT;
+        /* v22.1: not while the app switcher holds Alt: plain arrows there. */
+        data->masked = windows_mode && !switch_active &&
+                       (zmk_hid_get_explicit_mods() & (MOD_LALT | MOD_RALT));
+        if (data->masked) {
+            zmk_hid_masked_modifiers_set(MOD_LALT | MOD_RALT);
+            arrow = LC(arrow);
+        }
+        data->held = true;
+        data->keycode = arrow;
+        send_encoded(arrow, event, true);
+        return ZMK_BEHAVIOR_OPAQUE;
+    }
     default:
         break;
     }
@@ -369,6 +433,17 @@ static int on_keymap_binding_released(struct zmk_behavior_binding *binding,
 
     send_encoded(data->keycode, event, false);
     data->held = false;
+    if (config->command == OS_SWITCH) {
+        switch_active = false;
+        if (switch_nav) {
+            switch_nav = false;
+            zmk_keymap_layer_deactivate(TOTEM_NAV_LAYER, false);
+        }
+    }
+    if (data->masked) {
+        data->masked = false;
+        zmk_hid_masked_modifiers_clear();
+    }
     return ZMK_BEHAVIOR_OPAQUE;
 }
 

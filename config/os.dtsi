@@ -13,7 +13,7 @@
  *   fwd     Nav browser forward: Mac Cmd+Right,  Windows Alt+Right
  *   back    Raise browser back: Mac Cmd+[,  Windows Alt+Left
  *   fwd_br  Raise browser forward: Mac Cmd+],  Windows Alt+Right
- *   apps    Current-app windows: Mac Control+Down,  Windows Alt+`
+ *   apps    Windows overview: Mac Control+Down (App Exposé),  Windows Win+Tab (Task View)
  *   switch  Next app: Mac Cmd+Tab (Cmd held),  Windows Alt+Tab (Alt held)
  *   galt     Command+Alt, held: Mac Cmd+Option,  Windows Win+Alt
  *   tab_prev Previous tab: Ctrl+Shift+Tab on Mac and Windows
@@ -22,15 +22,19 @@
  *   selline  Select line: Mac Cmd+Left then Cmd+Shift+Right,
  *            Windows Home then Shift+End
  *   enter    Raise outer left thumb: Mac Cmd+Enter, Windows Ctrl+Enter
+ *   wleft/wright  Nav Left/Right (v21): the plain arrow, except on Windows
+ *            with Alt held, where Alt is masked and it is Ctrl+arrow
+ *            (word jump; Shift+Alt selects by word)
  *
  * os_ac toggles autocorrect. It is on until this key stores the other
  * choice (totem/ac/en). The key sits on System, to the right of Canary.
  *
- * quop is the right-pinky tap: apostrophe after a letter, otherwise "".
- * exp_bspc is the right-pinky hold: accelerating Backspace.
+ * bspc_hold is the right-pinky hold: Backspace once, then repeats from
+ * 750 ms after the key went down, every 30 ms. quop (apostrophe after a letter, otherwise
+ * "") and exp_bspc (accelerating Backspace) are no longer on a key.
  * nav_lock toggles Nav and marks it latched for the status LED.
  *
- * os_galt_tab is the inner left thumb: tap Tab, hold galt. The 0 passed
+ * os_galt_tab is the right inner thumb (v13-v14, v17): tap /, hold galt. The 0 passed
  * at the key is unused, because galt takes no parameter. Timing matches
  * the &lt thumb override (balanced, 200 ms, 120 ms quick-tap).
  *
@@ -46,6 +50,20 @@
             label = "OS_MAC";
             #binding-cells = <0>;
             command = "mac";
+        };
+
+        os_wleft: os_wleft {
+            compatible = "zmk,behavior-os-mode";
+            label = "OS_WLEFT";
+            #binding-cells = <0>;
+            command = "wleft";
+        };
+
+        os_wright: os_wright {
+            compatible = "zmk,behavior-os-mode";
+            label = "OS_WRIGHT";
+            #binding-cells = <0>;
+            command = "wright";
         };
 
         os_win: os_win {
@@ -67,6 +85,20 @@
             label = "OS_CLIP";
             #binding-cells = <0>;
             command = "clip";
+        };
+
+        os_mute: os_mute {
+            compatible = "zmk,behavior-os-mode";
+            label = "OS_MUTE";
+            #binding-cells = <0>;
+            command = "mute";
+        };
+
+        os_dictate: os_dictate {
+            compatible = "zmk,behavior-os-mode";
+            label = "OS_DICTATE";
+            #binding-cells = <0>;
+            command = "dictate";
         };
 
         os_fwd: os_fwd {
@@ -95,6 +127,14 @@
             label = "OS_APPS";
             #binding-cells = <0>;
             command = "apps";
+        };
+
+        /* v22: Mission Control (Ctrl+Up) on Mac, Task View (Win+Tab) on Windows. */
+        os_desktops: os_desktops {
+            compatible = "zmk,behavior-os-mode";
+            label = "OS_DESKTOPS";
+            #binding-cells = <0>;
+            command = "desktops";
         };
 
         os_switch: os_switch {
@@ -158,6 +198,12 @@
             #binding-cells = <0>;
         };
 
+        bspc_hold: bspc_hold {
+            compatible = "zmk,behavior-bspc-hold";
+            label = "BSPC_HOLD";
+            #binding-cells = <0>;
+        };
+
         exp_bspc: exp_bspc {
             compatible = "zmk,behavior-exp-bspc";
             label = "EXP_BSPC";
@@ -170,6 +216,8 @@
             #binding-cells = <1>;
         };
 
+        /* Tap the key, hold Cmd+Alt (Win+Alt on Windows). v13, v17:
+         * v21.4: used for the outer right Delete thumb (&os_galt_tab 0 DEL); Tab holds plain Alt. */
         os_galt_tab: os_galt_tab {
             compatible = "zmk,behavior-hold-tap";
             label = "OS_GALT_TAB";

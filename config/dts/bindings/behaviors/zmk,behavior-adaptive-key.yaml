@@ -33,6 +33,13 @@ child-binding:
     trigger-keys:
       type: array
       required: true
+    except-pre-trigger-keys:
+      type: array
+      description: |
+        If the key before the trigger key is in this list, skip the
+        substitution and use the default binding. Used so U+Y stays
+        Y after B or G (buy, guy) instead of becoming E.
+      default: []
     max-prior-idle-ms:
       type: int
       default: -1

@@ -42,6 +42,8 @@
 #include <zmk/behavior.h>
 #include <zmk/event_manager.h>
 #include <zmk/events/keycode_state_changed.h>
+#include <zmk/events/layer_state_changed.h>
+#include <zmk/events/position_state_changed.h>
 #include <zmk/hid.h>
 
 #include <dt-bindings/zmk/hid_usage_pages.h>
@@ -173,12 +175,97 @@ static bool non_shift_mod(const struct zmk_keycode_state_changed *ev) {
     return (mods & (uint8_t) ~(MOD_LSFT | MOD_RSFT)) != 0;
 }
 
+/*
+ * v22 auto-capital I. A lone lowercase i typed after a word boundary
+ * (Space, Enter, Tab, or power-on) becomes I when the next key is Space
+ * or an unshifted apostrophe: Backspace and Shift+I are sent, then the
+ * Space or ' goes out as typed. So " i " gives " I " and " i'm " gives
+ * " I'm " (also I'll, I've, I'd). Words like ice, it, like, and hi are
+ * untouched because the i is not alone. A shifted I, any non-Shift
+ * modifier, Backspace, any other key, or a layer change (Nav, Raise,
+ * Lower held) resets the tracking. Follows the autocorrect toggle (System + Y).
+ */
+enum { AI_IDLE, AI_BOUNDARY, AI_LONE_I };
+static uint8_t ai_state = AI_BOUNDARY;
+
+static bool ev_shifted(const struct zmk_keycode_state_changed *ev) {
+    uint8_t mods = ev->implicit_modifiers | ev->explicit_modifiers | zmk_hid_get_explicit_mods();
+
+    return (mods & (MOD_LSFT | MOD_RSFT)) != 0;
+}
+
+static void auto_i(const struct zmk_keycode_state_changed *ev, bool other_mod) {
+    uint16_t kc = (uint16_t)ev->keycode;
+    bool shifted = ev_shifted(ev);
+
+    if (ev->usage_page != HID_USAGE_KEY || other_mod) {
+        ai_state = AI_IDLE;
+        return;
+    }
+    if (ai_state == AI_LONE_I && (kc == AC_KC_SPC || (kc == (SQT & 0xff) && !shifted))) {
+        applying = true;
+        ac_tap(BSPC);
+        ac_tap(LS(I));
+        applying = false;
+    }
+    if (kc == AC_KC_SPC || kc == AC_KC_ENT || kc == (TAB & 0xff)) {
+        ai_state = AI_BOUNDARY;
+    } else if (kc == (I & 0xff) && ai_state == AI_BOUNDARY && !shifted) {
+        ai_state = AI_LONE_I;
+    } else {
+        ai_state = AI_IDLE;
+    }
+}
+
+/* Totem thumbs, positions 32-37: Shift/Alt, Enter/Cmd, Tab/Lower,
+ * Slash/Raise, Space/Lower, Delete/galt. None is a letter. Space is
+ * &lt LOWER SPACE at 36: the SPACE keycode is not emitted until the
+ * hold-tap resolves, which can be after the next letter is already
+ * processed. Recording a word break on the thumb press stops
+ * "guys"+"t" matching guyst when Space is still down ("guys that").
+ * Other Getreuer entries that end in ':' still complete on the later
+ * SPACE keycode; this only inserts the break early. */
+#define TOTEM_THUMB_FIRST 32
+#define TOTEM_THUMB_LAST 37
+
+static void typo_append(uint8_t key) {
+    if (typo_buffer_size >= AUTOCORRECTION_MAX_LENGTH) {
+        memmove(typo_buffer, typo_buffer + 1, AUTOCORRECTION_MAX_LENGTH - 1);
+        typo_buffer_size = AUTOCORRECTION_MAX_LENGTH - 1;
+    }
+    typo_buffer[typo_buffer_size++] = key;
+}
+
+static void typo_record_word_break(void) {
+    if (typo_buffer_size > 0 && typo_buffer[typo_buffer_size - 1] == AC_KC_SPC) {
+        return;
+    }
+    typo_append(AC_KC_SPC);
+}
+
 static int autocorrect_keycode_listener(const zmk_event_t *eh) {
+    if (as_zmk_layer_state_changed(eh) != NULL) {
+        ai_state = AI_IDLE;
+        return ZMK_EV_EVENT_BUBBLE;
+    }
+
+    const struct zmk_position_state_changed *pos = as_zmk_position_state_changed(eh);
+
+    if (pos != NULL) {
+        if (pos->state && ac_enabled && !applying && pos->position >= TOTEM_THUMB_FIRST &&
+            pos->position <= TOTEM_THUMB_LAST) {
+            typo_record_word_break();
+        }
+        return ZMK_EV_EVENT_BUBBLE;
+    }
+
     struct zmk_keycode_state_changed *ev = as_zmk_keycode_state_changed(eh);
 
     if (ev == NULL || applying || !ev->state || !ac_enabled) {
         return ZMK_EV_EVENT_BUBBLE;
     }
+
+    auto_i(ev, non_shift_mod(ev));
 
     if (ev->usage_page != HID_USAGE_KEY || non_shift_mod(ev)) {
         typo_buffer_size = 0;
@@ -200,23 +287,35 @@ static int autocorrect_keycode_listener(const zmk_event_t *eh) {
                 typo_buffer_size = 0;
             }
             keycode = AC_KC_SPC;
+            /* Space and punctuation are word breaks, not ignored letters.
+             * A break already recorded on the Space thumb press is kept;
+             * still run the matcher so entries ending in ':' can fire. */
+            if (typo_buffer_size > 0 && typo_buffer[typo_buffer_size - 1] == AC_KC_SPC) {
+                /* Buffer already ends in a break; fall through to match. */
+            } else {
+                typo_append(AC_KC_SPC);
+            }
+            if (typo_buffer_size < AUTOCORRECTION_MAX_LENGTH) {
+                typo_buffer[typo_buffer_size] = 0;
+            }
+            goto typo_match;
         } else {
             typo_buffer_size = 0;
             return ZMK_EV_EVENT_BUBBLE;
         }
     }
 
-    if (typo_buffer_size >= AUTOCORRECTION_MAX_LENGTH) {
-        memmove(typo_buffer, typo_buffer + 1, AUTOCORRECTION_MAX_LENGTH - 1);
-        typo_buffer_size = AUTOCORRECTION_MAX_LENGTH - 1;
-    }
-
-    typo_buffer[typo_buffer_size++] = (uint8_t)keycode;
+    typo_append((uint8_t)keycode);
     if (typo_buffer_size < AUTOCORRECTION_MAX_LENGTH) {
         typo_buffer[typo_buffer_size] = 0;
         if (typo_buffer_size < AUTOCORRECTION_MIN_LENGTH) {
             return ZMK_EV_EVENT_BUBBLE;
         }
+    }
+
+typo_match:
+    if (typo_buffer_size < AUTOCORRECTION_MIN_LENGTH) {
+        return ZMK_EV_EVENT_BUBBLE;
     }
 
     uint16_t state = 0;
@@ -260,6 +359,8 @@ static int autocorrect_keycode_listener(const zmk_event_t *eh) {
 
 ZMK_LISTENER(behavior_autocorrect, autocorrect_keycode_listener);
 ZMK_SUBSCRIPTION(behavior_autocorrect, zmk_keycode_state_changed);
+ZMK_SUBSCRIPTION(behavior_autocorrect, zmk_layer_state_changed);
+ZMK_SUBSCRIPTION(behavior_autocorrect, zmk_position_state_changed);
 
 static int on_ac_binding_pressed(struct zmk_behavior_binding *binding,
                                  struct zmk_behavior_binding_event event) {
