@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT
+
+description: |
+  Held Backspace: one delete on press, repeats from 550 ms later every
+  30 ms. Release or another key press stops it.
+
+compatible: "zmk,behavior-bspc-hold"
+
+include: zero_param.yaml

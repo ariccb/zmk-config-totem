@@ -42,6 +42,7 @@
 #include <zmk/behavior.h>
 #include <zmk/event_manager.h>
 #include <zmk/events/keycode_state_changed.h>
+#include <zmk/events/layer_state_changed.h>
 #include <zmk/hid.h>
 
 #include <dt-bindings/zmk/hid_usage_pages.h>
@@ -173,12 +174,61 @@ static bool non_shift_mod(const struct zmk_keycode_state_changed *ev) {
     return (mods & (uint8_t) ~(MOD_LSFT | MOD_RSFT)) != 0;
 }
 
+/*
+ * v22 auto-capital I. A lone lowercase i typed after a word boundary
+ * (Space, Enter, Tab, or power-on) becomes I when the next key is Space
+ * or an unshifted apostrophe: Backspace and Shift+I are sent, then the
+ * Space or ' goes out as typed. So " i " gives " I " and " i'm " gives
+ * " I'm " (also I'll, I've, I'd). Words like ice, it, like, and hi are
+ * untouched because the i is not alone. A shifted I, any non-Shift
+ * modifier, Backspace, any other key, or a layer change (Nav, Raise,
+ * Lower held) resets the tracking. Follows the autocorrect toggle (System + Y).
+ */
+enum { AI_IDLE, AI_BOUNDARY, AI_LONE_I };
+static uint8_t ai_state = AI_BOUNDARY;
+
+static bool ev_shifted(const struct zmk_keycode_state_changed *ev) {
+    uint8_t mods = ev->implicit_modifiers | ev->explicit_modifiers | zmk_hid_get_explicit_mods();
+
+    return (mods & (MOD_LSFT | MOD_RSFT)) != 0;
+}
+
+static void auto_i(const struct zmk_keycode_state_changed *ev, bool other_mod) {
+    uint16_t kc = (uint16_t)ev->keycode;
+    bool shifted = ev_shifted(ev);
+
+    if (ev->usage_page != HID_USAGE_KEY || other_mod) {
+        ai_state = AI_IDLE;
+        return;
+    }
+    if (ai_state == AI_LONE_I && (kc == AC_KC_SPC || (kc == (SQT & 0xff) && !shifted))) {
+        applying = true;
+        ac_tap(BSPC);
+        ac_tap(LS(I));
+        applying = false;
+    }
+    if (kc == AC_KC_SPC || kc == AC_KC_ENT || kc == (TAB & 0xff)) {
+        ai_state = AI_BOUNDARY;
+    } else if (kc == (I & 0xff) && ai_state == AI_BOUNDARY && !shifted) {
+        ai_state = AI_LONE_I;
+    } else {
+        ai_state = AI_IDLE;
+    }
+}
+
 static int autocorrect_keycode_listener(const zmk_event_t *eh) {
+    if (as_zmk_layer_state_changed(eh) != NULL) {
+        ai_state = AI_IDLE;
+        return ZMK_EV_EVENT_BUBBLE;
+    }
+
     struct zmk_keycode_state_changed *ev = as_zmk_keycode_state_changed(eh);
 
     if (ev == NULL || applying || !ev->state || !ac_enabled) {
         return ZMK_EV_EVENT_BUBBLE;
     }
+
+    auto_i(ev, non_shift_mod(ev));
 
     if (ev->usage_page != HID_USAGE_KEY || non_shift_mod(ev)) {
         typo_buffer_size = 0;
@@ -260,6 +310,7 @@ static int autocorrect_keycode_listener(const zmk_event_t *eh) {
 
 ZMK_LISTENER(behavior_autocorrect, autocorrect_keycode_listener);
 ZMK_SUBSCRIPTION(behavior_autocorrect, zmk_keycode_state_changed);
+ZMK_SUBSCRIPTION(behavior_autocorrect, zmk_layer_state_changed);
 
 static int on_ac_binding_pressed(struct zmk_behavior_binding *binding,
                                  struct zmk_behavior_binding_event event) {

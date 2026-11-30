@@ -1,0 +1,388 @@
+layout: {zmk_keyboard: totem}
+layers:
+  Colemak:
+  - {t: Q, h: Cmd+Ctl+Alt}
+  - W
+  - F
+  - P
+  - B
+  - J
+  - L
+  - U
+  - Y
+  - ;
+  - {t: A, h: Nav}
+  - {t: R, h: LALT}
+  - {t: S, h: LSHFT}
+  - {t: T, h: LGUI}
+  - {t: G, h: LCTRL}
+  - {t: M, h: RCTRL}
+  - {t: N, h: RGUI}
+  - {t: E, h: RSHFT}
+  - {t: I, h: RALT}
+  - O
+  - {t: ESC, h: LSHFT}
+  - {t: Z, h: Hyper}
+  - X
+  - C
+  - D
+  - V
+  - K
+  - H
+  - ','
+  - .
+  - BSPC
+  - ''''
+  - {t: ENTER, h: LGUI}
+  - {t: '⇧ 1-shot', h: Lower}
+  - {t: TAB, h: LALT}
+  - {t: /, h: Cmd+Alt}
+  - {t: SPACE, h: Lower}
+  - {t: DEL, h: Raise}
+  QWERTY:
+  - {t: Q, h: Cmd+Ctl+Alt}
+  - W
+  - E
+  - R
+  - T
+  - Y
+  - U
+  - I
+  - O
+  - P
+  - {t: A, h: Nav}
+  - {t: S, h: LALT}
+  - {t: D, h: LSHFT}
+  - {t: F, h: LGUI}
+  - {t: G, h: LCTRL}
+  - {t: H, h: RCTRL}
+  - {t: J, h: RGUI}
+  - {t: K, h: RSHFT}
+  - {t: L, h: RALT}
+  - ;
+  - {t: ▽, type: trans}
+  - {t: Z, h: Hyper}
+  - X
+  - C
+  - V
+  - B
+  - N
+  - M
+  - ','
+  - .
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  Canary:
+  - {t: Q, h: Cmd+Ctl+Alt}
+  - L
+  - Y
+  - P
+  - B
+  - Z
+  - F
+  - O
+  - U
+  - ;
+  - {t: C, h: Nav}
+  - {t: R, h: LALT}
+  - {t: S, h: LSHFT}
+  - {t: T, h: LGUI}
+  - {t: G, h: LCTRL}
+  - {t: M, h: RCTRL}
+  - {t: N, h: RGUI}
+  - {t: E, h: RSHFT}
+  - {t: I, h: RALT}
+  - A
+  - {t: ▽, type: trans}
+  - {t: W, h: Hyper}
+  - J
+  - V
+  - D
+  - K
+  - X
+  - H
+  - ','
+  - .
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  Lower:
+  - {t: '!', h: Cmd+Ctl+Alt}
+  - <
+  - '>'
+  - '='
+  - ^
+  - '*'
+  - '7'
+  - '8'
+  - '9'
+  - ':'
+  - '#'
+  - {t: '[', h: LALT}
+  - {t: (, h: LSHFT}
+  - {t: ), h: LGUI}
+  - {t: ']', h: LCTRL}
+  - {t: '&', h: RCTRL}
+  - {t: '4', h: RGUI}
+  - {t: '5', h: RSHFT}
+  - {t: '6', h: RALT}
+  - +
+  - '|'
+  - {t: '@', h: Hyper}
+  - $
+  - '{'
+  - '}'
+  - '%'
+  - '0'
+  - '1'
+  - '2'
+  - '3'
+  - /
+  - '-'
+  - '~'
+  - {t: SPACE, type: held}
+  - \
+  - '`'
+  - '0'
+  - .
+  Nav:
+  - ''
+  - F9
+  - F10
+  - F11
+  - F12
+  - Ctl+PG UP
+  - HOME
+  - UP
+  - END
+  - ''
+  - {type: held}
+  - {t: F5, h: LALT}
+  - {t: F6, h: LSHFT}
+  - {t: F7, h: LGUI}
+  - {t: F8, h: LCTRL}
+  - Prev tab
+  - {t: ←, h: 'Win Alt: word'}
+  - DOWN
+  - {t: →, h: 'Win Alt: word'}
+  - Next tab
+  - {t: ▽, type: trans}
+  - ''
+  - F1
+  - F2
+  - F3
+  - F4
+  - Back
+  - PG UP
+  - Gui+Alt+DOWN
+  - PG DN
+  - Fwd
+  - BSPC
+  - {t: Apps, s: ⌃↓ · Win+Tab}
+  - SPACE
+  - App switch
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  Raise:
+  - ''
+  - RClk
+  - M ↑
+  - LClk
+  - MClk
+  - VOL DN
+  - VOL UP
+  - MUTE
+  - {t: ▽, type: trans}
+  - ''
+  - {t: ▽, type: trans}
+  - M ←
+  - M ↓
+  - M →
+  - Whl ↑
+  - Ctl+Alt+Gui+M
+  - PREV
+  - PP
+  - NEXT
+  - Back
+  - ''
+  - ''
+  - ''
+  - ''
+  - {t: ▽, type: trans}
+  - Whl ↓
+  - ''
+  - Sel word
+  - Meh+RIGHT
+  - Sel line
+  - ''
+  - Fwd
+  - Cmd+Enter
+  - {t: ▽, type: trans}
+  - Sft+TAB
+  - {t: ▽, type: trans}
+  - BSPC
+  - {t: DEL, type: held}
+  Adjust:
+  - Reset
+  - BT CLR
+  - OUT TOG
+  - {t: BT, h: '0'}
+  - {t: BT, h: '1'}
+  - {t: Colemak, h: toggle}
+  - {t: QWERTY, h: toggle}
+  - {t: Canary, h: toggle}
+  - {t: (), s: <>}
+  - {t: Adjust, h: toggle}
+  - Boot
+  - BT NXT
+  - {t: BT, h: '2'}
+  - {t: BT, h: '3'}
+  - {t: BT, h: '4'}
+  - {t: Lower, h: toggle}
+  - Nav lock
+  - {t: Raise, h: toggle}
+  - '`'
+  - SYS SLEEP
+  - {t: ▽, type: trans}
+  - BT PRV
+  - BRI UP
+  - BRI DN
+  - Repeat
+  - CAPS
+  - INS
+  - PSCRN
+  - {t: ->, s: =>}
+  - {t: '[]', s: '{{}}'}
+  - Caps Word
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - TAB
+  - SPACE
+  - RET
+  - {t: ▽, type: trans}
+  - DEL
+  System:
+  - Mac mode
+  - BT NXT
+  - OUT TOG
+  - {t: BT, h: '0'}
+  - {t: BT, h: '1'}
+  - {t: Colemak, h: toggle}
+  - {t: QWERTY, h: toggle}
+  - {t: Canary, h: toggle}
+  - OS auto
+  - BT CLR
+  - Win mode
+  - Reset
+  - {t: BT, h: '2'}
+  - {t: BT, h: '3'}
+  - {t: BT, h: '4'}
+  - Gui+S
+  - Gui+F
+  - ''
+  - ''
+  - BT PRV
+  - Boot
+  - SYS SLEEP
+  - ''
+  - ''
+  - ''
+  - ''
+  - ''
+  - ''
+  - ''
+  - ''
+  - ''
+  - ''
+  - ''
+  - {type: held}
+  - {t: ▽, type: trans}
+  - {t: ▽, type: trans}
+  - ''
+  - {type: held}
+combos:
+- p: [1, 2]
+  k: Gui+Z
+  l: [Colemak, QWERTY, Canary]
+- p: [2, 3]
+  k: Redo
+  l: [Colemak, QWERTY, Canary]
+- p: [21, 22]
+  k: Gui+X
+  l: [Colemak, QWERTY, Canary]
+- p: [22, 23]
+  k: Gui+C
+  l: [Colemak, QWERTY, Canary]
+- p: [23, 24]
+  k: Gui+V
+  l: [Colemak, QWERTY, Canary]
+- p: [22, 24]
+  k: Clipboard
+  l: [Colemak, QWERTY, Canary]
+- p: [21, 24]
+  k: Gui+Sft+V
+  l: [Colemak, QWERTY, Canary]
+- p: [21, 25]
+  k: Gui+A
+  l: [Colemak, QWERTY, Canary]
+- p: [29, 30]
+  k: '?'
+  l: [Colemak, QWERTY, Canary]
+- p: [28, 29]
+  k: _
+  l: [Colemak, QWERTY, Canary]
+- p: [7, 8]
+  k: '-'
+  l: [Colemak, QWERTY, Canary]
+- p: [18, 19]
+  k: BSPC
+- p: [17, 18]
+  k: '='
+  l: [Colemak, QWERTY, Canary]
+- p: [13, 14]
+  k: '@'
+  l: [Colemak, QWERTY, Canary]
+- p: [27, 28]
+  k: '"'
+  l: [Colemak, QWERTY, Canary]
+- p: [12, 17]
+  k: Caps Word
+  l: [Colemak, QWERTY, Canary]
+- p: [13, 16]
+  k: Caps Word
+  l: [Colemak, QWERTY, Canary]
+- p: [20, 31]
+  k: Caps Word
+  l: [Colemak, QWERTY, Canary]
+- p: [6, 7, 8]
+  k: Nav lock
+- p: [27, 29]
+  k: console.log
+  l: [Colemak, QWERTY, Canary]
+- p: [24, 29]
+  k: <div>
+  l: [Colemak, QWERTY, Canary]
+- p: [11, 29]
+  k: <body>
+  l: [Colemak, QWERTY, Canary]
+- p: [6, 7]
+  k: Ctl+`
+  l: [Lower]
+- p: [5, 6]
+  k: Sft+Gui+[
+  l: [Lower]
+- p: [7, 31]
+  k: Sft+Gui+]
+  l: [Lower]

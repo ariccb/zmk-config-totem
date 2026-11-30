@@ -17,6 +17,88 @@ Hardware and the build guide: <https://github.com/GEIGEIGEIST/totem>
 
 ![TOTEM layout](/docs/images/TOTEM_layout.svg)
 
+The diagram is drawn from `config/totem.keymap` with keymap-drawer (see
+[docs/keymap-drawer](docs/keymap-drawer/README.md)). Layout version: v26.3,
+with a v26.4 combo fix.
+
+Current layout (v26.3 / v26.4): the key under O (position 30) is Backspace
+on Colemak, Lower, Raise, and Nav. `/` is the right inner thumb (35, hold
+Raise). The `?` combo is period + Backspace, positions 29 30. v25 had
+moved Backspace to the right inner thumb and pointed the combo at 29 35;
+v26 moved Backspace back under O, and v26.4 points the combo at that key
+again.
+
+
+v18 changes: letter combos misfired on rolls (e then i gave `=`). Every
+combo except the outer-pinky Caps Word pair (35 ms) and L+U+Y Nav
+(70 ms) now has a 30 ms window (was 50; I+O was 35) and
+`require-prior-idle-ms = <150>` (I+O already had it), so a combo cannot
+fire within 150 ms of another key press. The Lower terminal combos get
+the same. ZMK has no must-hold option, so after a 150 ms pause a roll
+inside 30 ms can still fire. The Leeloo QMK build also needs both keys
+held 45 ms. A combo's own output does not reset the idle timer, so I+O
+can still be tapped again and again. A Backspace key press does reset it
+here (unlike the Leeloo). The diagram is unchanged.
+
+v17 changes: the base right outer pinky (31) is plain Backspace
+(`&kp BSPC`, no hold, the host repeats it at once); it was `'` on tap and
+Backspace on hold (`&apos_bspc 0 SQT`). The key under `o` (30) is plain
+`'` (`&kp SQT`, Shift+tap `"`, no hold); it was `/` with hold Cmd+Alt.
+The right inner thumb (35) is `/` with hold Cmd+Alt again
+(`&os_galt_tab 0 FSLH`, back to the v13-v14 thumb timing: balanced,
+200 ms, 120 ms quick-tap). Raise, Nav and System leave 35 transparent, so
+it is `/` there too. Combos keep their positions: `.` + `'` (29 30) is
+`?`, H + `,` is `"`, and Esc/Shift + Backspace (20 31, 35 ms) toggles Caps
+Word. Backspace being a combo key means its press waits up to 35 ms.
+Nav keeps Backspace on 31, and 30 there is Forward. `&apos_bspc` is still
+defined but not on a key. Kanata is unchanged.
+
+v15 changes: the base right inner thumb (35) is plain Backspace
+(`&kp BSPC`, repeats at once). `/` with hold Cmd+Alt moved back under `o`
+(30, `&os_galt_tab 0 FSLH`) with the strict Z/Q pinky timing: 320 ms,
+200 ms prior-idle, held while a left-hand key or any thumb is pressed and
+released. QWERTY and Canary leave 30 transparent. Nav: the right outer
+pinky (31, the `'` key) is Backspace (was blank) and the right thumbs are
+transparent (were Enter, Backspace, period). System: Sleep is on Z (21)
+and Previous profile moved to O (19), the old Sleep spot. The I+O
+Backspace combo has no `layers` line, so it works on every layer.
+Home-row mods: every thumb (32-37) is a hold trigger for every mod
+hold-tap, both hands, so hold Alt and tap Enter is Alt+Enter (before v15
+a same-side thumb inside the tapping term made the mod a tap). `hrm_lw` /
+`hrm_in_lw` are gone: `hrm_l` / `hrm_in_l` now do what they did. `a_nav`
+keeps the right thumbs only. Raise's right inner thumb falls through, so it
+is Backspace there too. v14 had no ZMK changes.
+
+v13 changes: the base key under `o` (30, bottom row, where `/` was) is
+plain Backspace (`&kp BSPC`, no hold, so the host repeats it). `/` moved
+to the right inner thumb (35): tap `/`, Shift+tap `?`, hold Cmd+Alt
+(`&os_galt_tab 0 FSLH`, Win+Alt in Windows mode as before; balanced, 200 ms,
+120 ms quick-tap, like the other thumbs). The Tab thumb (34) holds plain
+Alt (`&mt LALT TAB`, was Cmd+Alt). The `E/ E,` adaptive key (`&ak_sl`) is
+removed, since it would turn a typed e/ on the thumb into e,. Combos are
+by position, so `.` + `/` (`?`) is now `.` + the Backspace key. Raise
+leaves the right inner thumb transparent, so it is `/` with the Cmd+Alt
+hold there too (was Backspace).
+
+v12 changes: the base right inner thumb (35) is Backspace (was `` ` ``).
+Lower swaps them: `` ` `` is the right inner thumb (was `~`) and `~` is the
+outer left thumb (was `` ` ``). The I+O Backspace combo already repeats on
+ZMK: ZMK does not count a combo's own output as typing, so only the
+first I+O needs the 150 ms pause.
+
+v11 changes: the left outer pinky taps Esc and holds Shift (was Hyper);
+`z` holds Hyper (was Shift); `q` holds Cmd+Ctrl+Alt (was Hyper). Z and Q
+use the strict inner-column Cmd timing (`&hrm_in_l`: 200 ms prior-idle,
+right-hand key released while held, or 320 ms). Canary's W on the Z key
+holds Hyper with the same timing. Both outer pinkies still toggle Caps
+Word.
+
+v10 changes: the right outer pinky taps `'` and holds Backspace (repeats
+from 0.75 s); Backspace is the I+O combo (it replaces the I+O apostrophe);
+both outer pinkies toggle Caps Word; Lower has `\` on the inner left thumb
+and `/` under base `/`; Raise has Shift-Tab on the inner left thumb, Back on
+O, and no second Next on `;`.
+
 ## How to flash
 
 - On GitHub, open Actions and download the latest `firmware.zip`.
@@ -59,21 +141,22 @@ Hold-taps below are written `hold/tap`.
 ## Base, Colemak-DH
 
 ```
-Q/Hy w*  f*  p*  b          j*  l*  u   y*  ;
+Q/CCA w* f*  p*  b          j*  l*  u   y*  ;
 A/Nv Alt Sft Ctl Cmd       Cmd Ctl Sft Alt  o
-Esc  Z/Sf x*  c   d   v*     k   h   ,   .   /* Qp/Bs
-   Cmd/Enter  Lower/Sent  Cmd+Alt/Tab   `   Lower/Space  Raise/Del
+Esc/Sf Z/Hy x*  c   d   v*     k   h   ,   .   '   Bspc
+   Cmd/Enter  Lower/OSft  Alt/Tab   //CA   Lower/Space  Raise/Del
 ```
 
 A star is an adaptive key, the second key of a rule. Home-row mods, Mac
 mode: ring Alt, middle Shift, index Ctrl, inner column Cmd (`g` and `m`).
 `a` taps A and holds Nav. `o` is a plain letter. `q` taps Q and holds
-Hyper. `z` taps Z and holds Shift. The left outer pinky (the key below
-the home pinky) is Esc on tap and Hyper on hold. The right outer pinky
-is Quopostrokey on tap and exponential Backspace on hold. QWERTY and
+Cmd+Ctrl+Alt. `z` taps Z and holds Hyper. Both use the `&hrm_in_l`
+timing. The left outer pinky (the key below
+the home pinky) is Esc on tap and Shift on hold. The right outer pinky
+is plain Backspace (v17). The key under `o` is plain `'` (v17). QWERTY and
 Canary leave the pinkies transparent, so they inherit that pair. Hyper
-is Left Ctrl + Left Shift + Left Alt + Left GUI
-in both OS modes. Windows mode swaps Ctrl and GUI, and a chord that
+is Left Ctrl + Left Shift + Left Alt + Left GUI, and Cmd+Ctrl+Alt is
+the same without Shift, in both OS modes. Windows mode swaps Ctrl and GUI, and a chord that
 already holds both still sends both.
 
 Thumbs:
@@ -81,25 +164,27 @@ Thumbs:
 | Thumb | Key | Tap | Hold |
 | --- | --- | --- | --- |
 | Left outer | 32 | Enter | Command (`LGUI`) |
-| Left middle | 33 | Next sentence | Lower |
-| Left inner | 34 | Tab | Command+Alt |
-| Right inner | 35 | `` ` `` | |
+| Left middle | 33 | One-shot Shift | Lower |
+| Left inner | 34 | Tab | Alt (v13, was Command+Alt) |
+| Right inner | 35 | `/` (v17, was Backspace in v15-v16) | Command+Alt |
 | Right middle | 36 | Space | Lower |
 | Right outer | 37 | Delete | Raise |
 
-Next sentence on the middle left thumb and Space on the middle right thumb
-both hold Lower. The left middle thumb is `&ns_lower LOWER 0`: tap runs
-`&next_sentence` (period, space, one-shot Shift), hold is Lower, balanced
-at 200 ms with a 120 ms quick-tap. The `0` is unused, because that tap
-takes no parameter. Backspace is the Y+`;` combo, the Raise middle thumb,
-the Nav right middle thumb, and the right pinky's exponential hold.
+One-shot Shift on the middle left thumb and Space on the middle right thumb
+both hold Lower. The left middle thumb is `&ns_lower LOWER LSHFT`: tap is
+`&sk LSHFT` (Shift for the next key, 1 s, quick-release), hold is Lower,
+balanced at 200 ms with a 120 ms quick-tap. (Before v8 the tap was
+`&next_sentence`: period, space, one-shot Shift. That macro is still
+defined but not on a key.) Backspace is the right outer pinky (v17, plain), the I+O combo (every layer), the Raise middle thumb,
+and the Nav right outer pinky (v15). The key under `o` is plain `'` (v17).
 The outer left thumb is `&mt LGUI ENTER`, balanced at
 200 ms, and `z` uses that same mod-tap. Windows mode swaps that Command
 to Ctrl, the same as the other Cmd keys. Raise replaces that thumb with
 `&os_enter`: Cmd+Enter on Mac, Ctrl+Enter on Windows. The inner left thumb is
-`&os_galt_tab 0 TAB`: tap Tab, hold Command+Alt. Mac sends Cmd+Option.
+`&mt LALT TAB` (v13): tap Tab, hold Alt. The inner right thumb is
+`&os_galt_tab 0 FSLH` (v13-v14, v17; under `o` in v15-v16): tap `/`, hold Command+Alt. Mac sends Cmd+Option.
 Windows sends Win+Alt. The `0` is unused, because that hold takes no
-parameter. The inner right thumb is backtick. The outer right thumb is
+parameter. The outer right thumb is
 `&lt RAISE DEL`. Nav is the left home pinky (`a`, or `c` on
 Canary). Adjust is not on a thumb. Repeat stays on the Adjust layer.
 
@@ -111,7 +196,7 @@ inherit this row. `&to` keeps Base underneath them.
 ```
 Q/Hy w*  e   r   t          y*  u   i   o   p*
 A/Nv Alt Sft Ctl Cmd       Cmd Ctl Sft Alt  ;
-Esc  Z/Sf x*  c   v*  b      n   m   ,   .   /* Qp/Bs
+Esc/Sf Z/Hy x* c   v*  b      n   m   ,   .   /* Qp/Bs
         (same thumbs and outer pinkies as Base)
 ```
 
@@ -119,8 +204,8 @@ Esc  Z/Sf x*  c   v*  b      n   m   ,   .   /* Qp/Bs
 adaptive. Those three use their own hold-taps so a tap still runs the
 adaptive rule. `g` and `h` are the inner-column Cmd keys.
 
-The holds match Colemak, and only the letters move. Q is Hyper. A holds
-Nav. Position 21 is Z with Shift (`&mt LSHFT Z`). Home-row mods sit on
+The holds match Colemak, and only the letters move. Q holds Cmd+Ctrl+Alt. A holds
+Nav. Position 21 is Z with Hyper (`&hrm_in_l LS(LC(LA(LGUI))) Z`). Home-row mods sit on
 the same fingers. Thumbs and both outer pinkies are transparent, so they
 inherit Base. Semicolon is the plain right home pinky.
 
@@ -129,59 +214,72 @@ inherit Base. Semicolon is the plain right home pinky.
 The Leeloo Canary, including the Q/W swap noted in that keymap.
 
 ```
-Q/Hy l*  y*  p*  b          z   f*  o   u   ;
+Q/CCA l* y*  p*  b          z   f*  o   u   ;
 C/Nv Alt Sft Ctl Cmd       Cmd Ctl Sft Alt  a
-Esc  w*/Sf j* v*  d   k      x*  h   ,   .   /* Qp/Bs
+Esc/Sf w*/Hy j* v*  d   k      x*  h   ,   .   /* Qp/Bs
         (same thumbs and outer pinkies as Base)
 ```
 
 Shift stays on position 21, the Colemak Z key. On Canary that letter is
-W, so the hold is Shift and the tap is adaptive W (`&mt_w LSHFT 0`), with
-the same timing as `&mt`. Position 5 is plain Z (`&kp Z`). Z has no
+W, so the hold is Hyper and the tap is adaptive W
+(`&mt_w LS(LC(LA(LGUI))) 0`), with the same timing as Z. Position 5 is plain Z (`&kp Z`). Z has no
 adaptive rule. The left home pinky taps Canary's `c` and holds Nav. That
 is the same physical key as Colemak `a`. Canary's `a` is the right home
-pinky and is a plain letter. Q stays Hyper. Thumbs and both outer pinkies
+pinky and is a plain letter. Q holds Cmd+Ctrl+Alt. Thumbs and both outer pinkies
 stay transparent and inherit Base.
 
 ## Lower
 
-Hold either middle thumb (next sentence on the left, Space on the right). This layer used to be Num. The left hand is the
+Hold either middle thumb (one-shot Shift on the left, Space on the right). This layer used to be Num. The left hand is the
 Leeloo Lower symbol block, in that order. The right hand is the Leeloo
 numpad, with the operators that fit beside it.
 
-Leeloo's far-left column does not have its own column here. Plain Shift is
-the left outer pinky. Backtick is the outer left thumb, and Shift plus that
-key is tilde. Shift-Tab is the middle left thumb of this layer, reached
-when Lower is toggled on. The inner left thumb is transparent, so it
-falls through to Tab.
+Leeloo's far-left column does not have its own column here. The left
+outer pinky is `|` (it was plain Shift before v8). `~` is the outer
+left thumb (v12, was backtick), and backtick is the inner right thumb. The middle left thumb is
+Space on this layer: when Lower is held on the right Space thumb, the left
+middle thumb types Space (when Lower is held on the left middle thumb
+itself, that binding is not reached). `\` is the inner left thumb, under
+base Tab (v10; it was Shift-Tab, which moved to the same thumb on Raise).
 
-The left home row is the symbols, not a transparent mod row. Leeloo held
-Alt, Shift, Cmd, and Ctrl on `[ ( ) ]`. Those holds are not copied, so a
-tap is the symbol.
+The home row has home-row mods with the base order and timing (v8):
+`[` Alt, `(` Shift, `)` Ctrl, `]` Cmd (`&hrm_l` / `&hrm_in_l`), and `&`
+Cmd, `4` Ctrl, `5` Shift, `6` Alt (`&hrm_in_r` / `&hrm_r`). Hold `(` and
+tap the `\` thumb for `|`: since v15 every thumb is a hold trigger for
+the mods, so the old Lower copies (`&hrm_lw`, `&hrm_in_lw`) are gone. Windows mode swaps Ctrl and Cmd here as on the base.
 
 ```
- !   <   >   =   ^          *   7   8   9   +
- #   [   (   )   ]          &   4   5   6   -
-Sft  @   $   {   }   %      0   1   2   3   /   |
-   `   S-Tab   ·             ~   ·   ·
+ !   <   >   =   ^          *   7   8   9   :
+ #   [   (   )   ]          &   4   5   6   +
+ |   @   $   {   }   %      0   1   2   3   /   -
+   ~   Spc   \               `   0   .
 ```
+
+v8 moves: `:` took `+` (top right, under base `;`), `+` took `-` (under
+base `o`), `-` took `|` (right outer pinky, under base Backspace), `\` took
+`/` (under base `/`; base already has `/`), and `|` took Shift (left outer
+pinky). v10 moves: `/` took `\` (under base `/`) and `\` took Shift-Tab
+(inner left thumb).
 
 `! @ # $ % ^ & * +` are the shifted number-row symbols (`*` is Shift+8,
 `&` is Shift+7, `%` is Shift+5, `+` is Shift+=). `-` is the minus key.
-`/` is slash. `|` is pipe. `~` is Shift+grave. `0` through `9` are the
+`\` is backslash. `|` is pipe. `~` is Shift+grave. `0` through `9` are the
 number keys, not the keypad. `0` is plain: it does not turn into Space
 after an operator.
 
 The right index column is `* & 0`. `7 8 9` / `4 5 6` / `1 2 3` sit to its
-right. `+` and `-` are the outer column, where the markup put them. `/`
-is the key that used to be adaptive `0`. `|` is the right outer pinky.
-`0` is the key beside `1`, where `~` was. `~` is the inner right thumb
-(`&kp LS(GRAVE)`). The middle and outer right thumbs are transparent.
-Next sentence is not on this layer. It is the tap of the base left
+right. `:` and `+` are the outer column, `/` is the key that used to be
+adaptive `0`, and `-` is the right outer pinky.
+`0` is the key beside `1`, where `~` was. `` ` `` is the inner right thumb
+(`&kp GRAVE`, v12, was `~`). The middle right thumb is `0` and the outer right thumb
+is `.`, so a number can be typed with Lower held on the left middle thumb.
+Because the outer right thumb is `.` while Lower is held, Lower-then-Raise
+no longer reaches System. Hold Raise first (see System).
+One-shot Shift is not on this layer. It is the tap of the base left
 middle thumb.
 
-`:` is Shift plus the base semicolon. The base layer's dot key is
-unchanged. The Leeloo colon was the outer right column; `+` is there instead.
+`:` is its own key (top right) since v8, and still Shift plus the base
+semicolon.
 
 Mouse move, scroll, and clicks used to be the left hand of this layer.
 They are on Raise's left hand now. Lower does not bind them. The firmware
@@ -205,19 +303,22 @@ is the inner thumb, reached by the pinky hold, or with Nav toggled on.
 ```
  ·   F9  F10 F11 F12       C-PgUp  Home  Up   End  ·
 Nav  F5  F6  F7  F8       C-S-Tab Left Down Right C-Tab
-Esc  ·   F1  F2  F3  F4    Back   PgUp  AddCur PgDn Fwd  ·
-   Apps  Space  Switch      Enter  Backspace  .
+Esc  ·   F1  F2  F3  F4    Back   PgUp  AddCur PgDn Fwd  Bspc
+   Apps  Space  Switch      (base: //CA  Lower/Space  Raise/Del)
 ```
+
+v15: the right outer pinky (31, under `'`) is Backspace, and the right
+thumbs are transparent, so they match base.
 
 F9–F12 and F5–F8 are the four inner columns. F1–F4 are one key to the
 right of that, so the key beside the outer pinky is blank and F4 is the
 inner bottom key. The home pinky is the Nav hold and stays transparent.
 The top pinky is blank (`&none`). The outer pinky still falls through
-to Esc/Hyper. Zoom reset is not on this layer. F3 and F4 took the keys
+to Esc/Shift. Zoom reset is not on this layer. F3 and F4 took the keys
 that were zoom out and zoom in, and F4 then took the zoom-reset key.
 
-`Apps` shows the windows of the current application: Control+Down on Mac
-(App Exposé), Alt+` (the grave key) on Windows. `Switch` goes to the next
+`Apps` shows open windows: Control+Down on Mac
+(App Exposé), Win+Tab (Task View) on Windows. `Switch` goes to the next
 most recent application: Cmd+Tab on Mac, Alt+Tab on Windows. Tab is tapped
 once (10 ms) and the modifier stays down until the key is released.
 Both are `&os_apps` and `&os_switch`, so they follow Mac/Windows mode.
@@ -229,8 +330,8 @@ swap, so these go out with passthrough. Browser Back is `&os_back` on the
 bottom-left of that block (Cmd+[ on Mac, Alt+Left on Windows). `Fwd`
 stays browser forward (Cmd+Right on Mac, Alt+Right on Windows).
 
-`AddCur` is Cmd+Alt+Down (VS Code add cursor). The key beside End and the
-right pinky of this layer are blank. The Leeloo's 800 ms app-switch timer
+`AddCur` is Cmd+Alt+Down (VS Code add cursor). The key beside End is
+blank. The right outer pinky is Backspace (v15). The Leeloo's 800 ms app-switch timer
 and the encoder super-tab are not reproduced.
 
 Sticky Nav is L+U+Y (positions 6, 7, and 8), 70 ms, on every layer.
@@ -246,19 +347,19 @@ is volume, mute, and media on the Colemak letters, then select word and
 browser back and forward.
 
 ```
-ScrlUp RClk Up  LClk MClk      Vol- Vol+ SpkMute ·  Next
-(home row falls through)       Mic  Prev Play Next ·
-ScrlDn Left Down Right ·  ·     ·  SelWd SelPart Line Back Fwd
-  Cmd+Ent  ·   ·             ·   Backspace  Delete
+  ·    RClk Up  LClk MClk      Vol- Vol+ SpkMute ·  ·
+ (A)   Left Down Right ScrlUp  Mic  Prev Play Next Back
+  ·  ·  ·    ·   (D) ScrlDn     ·  SelWd SelPart Line ·  Fwd
+  Cmd+Ent  ·   S-Tab         ·   Backspace  Delete
 ```
 
-Mouse up is the top middle key. Left, down, and right are the bottom row
-under the ring, middle, and index, so the left home row stays transparent
-and Alt, Shift, Ctrl, and Cmd still chord with a click. Up and down have
-that home row between them. Scroll is the outer column. Right click is
-the ring column, left click is the index column, and middle click is the
-inner column. Shift-click works: hold the middle finger and click with
-the index.
+The pointer is an inverted T: up is Colemak F (top middle), and left,
+down, and right are R, S, and T on the home row. Wheel up is G and wheel
+down is V, the inner column. Right click is W, left click is P, and middle
+click is B, all on the top row. Q, the outer pinky, Z, X, and C are blank.
+A still falls through to its Nav hold and D falls through to D. R, S, T,
+and G are not home-row mods while Raise is held, and the right home row
+is media keys, so there is no Shift-click or Cmd-click on this layer.
 
 Volume and mute follow the Colemak letters on the right:
 
@@ -268,22 +369,23 @@ Volume and mute follow the Colemak letters on the right:
 | L | 6 | Volume up |
 | U | 7 | Speaker mute |
 | Y | 8 | Transparent. Falls through to Y. Play/pause is not here |
-| ; | 9 | Next track |
+| ; | 9 | Blank (v10; was a second Next track) |
 | M | 15 | Mic mute, Ctrl+Alt+Cmd+M |
 | N | 16 | Previous track |
 | E | 17 | Play/pause. This key already had it |
 | I | 18 | Next track |
-| O | 19 | Transparent |
+| O | 19 | Browser back (v10; was under `/`), beside Fwd |
 
 Mic mute is only on M. Previous track is only on N. Speaker mute is only
 on U. Volume down is only on J, not also on the bottom row. Y is not
-play/pause. Next track stays on the semicolon key and on I, which are
-not J, L, U, M, or N. `Mic` is Ctrl+Alt+Cmd+M, so swapping Ctrl and Cmd
+play/pause. Next track is only on I. On the Totem the outer pinky (Fwd,
+31) is on the bottom row, so Back on O (19) sits diagonally above it;
+the key under `/` (30) is blank. `Mic` is Ctrl+Alt+Cmd+M, so swapping Ctrl and Cmd
 does not change it.
 
 The outer left thumb is `&os_enter`: Cmd+Enter on Mac, Ctrl+Enter on
-Windows. The inner left thumb falls through to Tab. The middle left thumb
-falls through to next sentence / Lower. Backspace and Delete stay on the right:
+Windows. The inner left thumb is Shift-Tab (v10, from Lower). The middle left thumb
+falls through to one-shot Shift / Lower. Backspace and Delete stay on the right:
 the middle right thumb is a plain `&kp BSPC` while Raise is held, so that
 key does not become Space.
 
@@ -295,11 +397,9 @@ Home, then Shift+End. `Back` and `Fwd` are browser back and forward:
 Cmd+[ and Cmd+] on Mac, Alt+Left and Alt+Right on Windows. Nav still
 has the other forward, Cmd+Right / Alt+Right.
 
-The coding symbols that were on this hand are not on Raise. `< > = ( ) [ ] { } + - * / |` are on Lower. `_` is the comma+dot combo. `\` is not on a layer key. `?` is the `.`+`/` combo. `! @ # $ % ^ & *` are keys on Lower. Backtick is Lower's outer left
+The coding symbols that were on this hand are not on Raise. `< > = ( ) [ ] { } + - * / | \` are on Lower. `_` is the comma+dot combo. `?` is the `.`+`/` combo. `! @ # $ % ^ & *` are keys on Lower. Backtick is Lower's outer left
 thumb, and Shift plus that key is `~`. Adjust still has a backtick
-too. `H+,` types `"`. `I+O` types an apostrophe. The right pinky is
-Quopostrokey: apostrophe after a letter, and `""` with the cursor between
-the quotes otherwise.
+too. `H+,` types `"`. The right outer pinky taps `'`.
 `;` and `:` stay the base semicolon key. `.` stays the base dot.
 
 Where the old Raise keys went:
@@ -309,7 +409,7 @@ Where the old Raise keys went:
 | Mouse move, clicks, scroll | Raise, left hand. This is the block that used to be on Num. Lower does not keep it |
 | Zoom out, zoom in, zoom reset | Off the keymap. F1–F4 took the left bottom of Nav, including the old zoom-reset key. Brightness stays on Adjust. Repeat stays on Adjust |
 | `()` / `<>` macro, arrow snippet, `[]` / `{}` macro | Adjust, in the old non-US `#`, Scroll Lock, and Num Lock spots. `L U Y` toggles Nav. `` ` `` stays on Adjust |
-| Volume, mute, mic mute, previous, play, next, select word / part / line, browser back and Cmd+] forward | Raise, right hand. Vol− on J, Vol+ on L, speaker mute on U, mic on M, previous on N, play on E, next on `;` and I |
+| Volume, mute, mic mute, previous, play, next, select word / part / line, browser back and Cmd+] forward | Raise, right hand. Vol− on J, Vol+ on L, speaker mute on U, mic on M, previous on N, play on E, next on I, back on O |
 
 The on-Raise key that toggled Raise while the layer was held is not copied.
 It could not lock the layer. Adjust's Raise toggle is the lock that works.
@@ -342,8 +442,10 @@ System. Adjust keeps its copies so one thumb is still enough.
 
 ## System
 
-Hold Lower and Raise together. Lower is either middle thumb: next sentence
-on the left, Space on the right. Raise is the outer right thumb (Delete).
+Hold Raise first, the outer right thumb (Delete), then the left middle
+thumb (one-shot Shift / Lower). Holding Lower first no longer works: Lower
+puts `.` on the outer right thumb, and on Raise the right middle thumb is
+Backspace, not Lower.
 Nav is
 the left home pinky.
 
@@ -355,22 +457,22 @@ row before you let go.
 
 ```
  Mac  Nxt  Out  BT0  BT1       Base QWERTY Canary AC Clear
- Win  Rst  BT2  BT3  BT4       Save Find                 Sleep
- Boot Prv
+ Win  Rst  BT2  BT3  BT4       Save Find                 Prv
+ Boot Sleep
 
           (held Lower)            (held Raise)
 ```
 
 The left outer pinky is the bootloader, so the chord does not fall
-through to Esc/Hyper. The right outer pinky is blank, so it does not
-fire Quopostrokey, Lower's `|`, or Raise's browser forward.
+through to Esc/Shift. The right outer pinky is blank, so it does not
+fire Backspace, Lower's `|`, or Raise's browser forward.
 
 | Key | What it sends |
 | --- | --- |
 | Mac | Mac shortcut mode. Position 0, the left top key. Cmd stays Cmd |
 | Win | Windows shortcut mode, and the boot default. Position 10, the home key under Mac. Ctrl and Cmd swap, including the home-row mods |
 | Nxt | `&bt BT_NXT`, position 1. Next Bluetooth profile. The left LED blinks the new profile |
-| Prv | `&bt BT_PRV`, position 21, under Reset. Previous Bluetooth profile. Same blink |
+| Prv | `&bt BT_PRV`, position 19, the right home pinky (v15, was 21). Previous Bluetooth profile. Same blink |
 | Out | Toggle USB and Bluetooth output |
 | BT0–BT4 | Select Bluetooth profile 0 through 4. Selecting a different profile blinks it the same way |
 | Base | `&to BASE`, position 5. Colemak-DH |
@@ -382,7 +484,7 @@ fire Quopostrokey, Lower's `|`, or Raise's browser forward.
 | Rst | `&sys_reset`, position 11 |
 | Save | Cmd+S, or Ctrl+S in Windows mode. Position 15, under Base |
 | Find | Cmd+F, or Ctrl+F in Windows mode. Position 16, under QWERTY |
-| Sleep | System sleep |
+| Sleep | System sleep. Position 21, the Z key (v15, was 19) |
 
 Save and Find were not Leeloo combos. They live here so both modes have
 them. ZMK Studio is not enabled in this build, so there is no
@@ -395,9 +497,9 @@ down is released with the other mode's code and can stick on the host.
 
 The left XIAO's RGB LED reports state. The right half stays off. Mac is
 the left top key on System. Win is the home-row key directly under it.
-System is Lower plus Raise: hold either middle thumb (next sentence on the left,
-Space on the right) and the outer right thumb (Delete), then tap Mac
-or Win before letting go.
+System is Raise plus Lower: hold the outer right thumb (Delete) first,
+then the left middle thumb (one-shot Shift), then tap Mac or Win before
+letting go.
 
 Caps Word, latched Nav, a one-shot OS flash, and a Bluetooth profile
 count need the LED to themselves, so this firmware drives the XIAO RGB
@@ -461,13 +563,14 @@ behaviors in `config/os.dtsi` and do not get swapped a second time:
 | Redo (F P) | Cmd+Shift+Z | Ctrl+Y |
 | Clipboard history (X D) | Alt+Shift+Cmd+Space | Win+V |
 | Nav `Fwd` | Cmd+Right | Alt+Right |
-| Nav `Apps` | Control+Down (App Exposé) | Alt+` |
+| Nav `Apps` | Control+Down (App Exposé) | Win+Tab (Task View) |
 | Nav `Switch` | Cmd+Tab, Cmd held until release | Alt+Tab, Alt held until release |
 | Nav previous tab | Ctrl+Shift+Tab | Ctrl+Shift+Tab |
 | Nav next tab | Ctrl+Tab | Ctrl+Tab |
 | Raise `Back` | Cmd+[ | Alt+Left |
 | Raise `Fwd` | Cmd+] | Alt+Right |
-| Inner left thumb hold | Cmd+Alt | Win+Alt |
+| Inner right thumb (`/`) hold | Cmd+Alt | Win+Alt |
+| Inner left thumb (Tab) hold | Alt | Alt |
 | Raise `SelWd` | Option+Shift+Right | Ctrl+Shift+Right |
 | Raise `Line` | Cmd+Left, then Cmd+Shift+Right | Home, then Shift+End |
 | Raise outer left thumb | Cmd+Enter | Ctrl+Enter |
@@ -551,7 +654,7 @@ reach, lower it toward 150.
 | tapping-term-ms | 280 | How long a same-hand hold can still become a modifier |
 | quick-tap-ms | 175 | A second tap inside this window is a tap, so double letters work |
 | require-prior-idle-ms | 150 | Typing faster than this keeps the key a tap |
-| hold-trigger-key-positions | the other hand, including its pinky and thumbs | A same-hand roll is a tap |
+| hold-trigger-key-positions | the other hand, including its pinky, and all six thumbs (v15) | A same-hand roll is a tap. Mod + any thumb works, e.g. Alt+Enter |
 | hold-trigger-on-release | set | Same-hand mods can still be held together |
 
 There is no global quick-tap. The table is the ring, middle, and index
@@ -564,51 +667,60 @@ If mods fire while typing, raise `require-prior-idle-ms` (try 200) or
 `tapping-term-ms`. If mods feel late, lower `require-prior-idle-ms` toward
 100 or `tapping-term-ms` toward 240.
 
-## Esc / Hyper
+## Esc / Shift, Z / Hyper, Q / Cmd+Ctrl+Alt
 
-`q` and the left outer pinky use the `eh` hold-tap: `&eh 0 Q` and
-`&eh 0 ESC`. The same node is on QWERTY `q` and Canary `q`. Hold-taps
-always take two parameters, and the `0` is unused because Hyper takes
-none. The timing is the same on both keys.
+The left outer pinky is `&esc_sft LSHFT ESC`: tap Esc, hold Shift (v11,
+was Hyper). It is `hold-preferred` with a 200 ms term and no prior-idle,
+so Shift is on as soon as another key goes down while it is held (also
+mid-word), or after 200 ms alone for Shift+click. A tap with no overlap is
+Esc. Rolling Esc into a letter before Esc is released gives the Shifted
+letter.
+
+`z` is `&hrm_in_l LS(LC(LA(LGUI))) Z` (hold Hyper) and `q` is
+`&hrm_in_l LC(LA(LGUI)) Q` (hold Cmd+Ctrl+Alt), on Colemak and QWERTY.
+Canary has the same Q, and W on the Z key (`&mt_w`) has the same timing.
 
 | Property | Value | Effect |
 | --- | --- | --- |
-| flavor | tap-preferred | A release before the tapping term is always the tap key |
-| tapping-term-ms | 200 | Hyper starts once the key has been down this long |
-| require-prior-idle-ms | 150 | A key struck during typing stays Q or Esc |
+| flavor | balanced | Decided by the other hand, not by overlap alone |
+| tapping-term-ms | 320 | Held alone this long, it is the hold |
+| require-prior-idle-ms | 200 | Z or Q struck within 200 ms of another key stays a letter |
+| hold-trigger-on-release | yes | The other-hand key must be released while Z/Q is still down |
+| hold-trigger-key-positions | right hand and all thumbs (v15) | Same-hand rolls such as zx stay letters |
 
-A fast tap, including a roll from a letter into the pinky, does not become
-Hyper. Hyper+key means a short pause, then holding the pinky past 200 ms.
-If a tap still turns into Hyper, raise `tapping-term-ms`. If Hyper is hard
-to reach, lower `require-prior-idle-ms` or remove that line. The node is
-`eh` in `config/totem.keymap`.
+The `eh` node (Esc/Hyper) is gone.
 
-The right outer pinky is `&apos_bspc 0 0`. The hold-tap's children are
-`&exp_bspc` and `&quop`, and the `0`s are unused because neither takes a
-parameter. Tap-preferred, 200 ms, and no prior-idle requirement, so a
-short tap is Quopostrokey even while typing.
+v17: the right outer pinky is plain `&kp BSPC` and `'` is plain under `o`.
+What follows is the v10-v16 key, still defined but not on a key.
 
-Quopostrokey looks at the last key that was actually sent. A letter,
-including a shifted letter and a letter that came out of a home-row tap
-or an adaptive key, types `'`. Space, punctuation, a modifier with no
-letter, or a layer key types `""` and then Left, so the cursor sits
-between the quotes. The hold is exponential Backspace: one delete as
-soon as the hold wins, another 250 ms later, then faster, down to 10 ms.
-Release stops it. The key is tapped each time, so the OS does not also
-repeat Backspace.
+`&apos_bspc 0 SQT` is a `tap-preferred` hold-tap
+with a 200 ms tapping term. Tap is `&kp SQT`, hold is `&bspc_hold` (the
+`0` is unused). v10 replaced the apostrophe-prefix hold (`&apos_pre`,
+removed).
+
+- Tap it: `'`. Shift+tap is `"`. Caps Word continues through it, so
+  `DON'T` works.
+- Hold it 200 ms: one Backspace. From 750 ms after the press it repeats
+  every 30 ms (the firmware taps it, so the host's own repeat does not
+  add to it). Release, or press any other key, and it stops.
+
+Only the term makes it a hold, so a rolled `'s` stays an apostrophe.
+`&bspc_hold` is in `config/src/behaviors/behavior_bspc_hold.c`. `&quop`
+and `&exp_bspc` are still defined but not on a key.
 
 QWERTY and Canary inherit it.
 
-Lower replaces the left pinky with Shift and the right pinky with `|`. Raise replaces
-them with scroll down and browser forward. Nav keeps Esc/Hyper on the left pinky
-and leaves the right pinky blank. System puts the bootloader on the left pinky
+Lower replaces the left pinky with `|` and the right pinky with `-`. Raise replaces
+them with blank and browser forward. Nav keeps Esc/Shift on the left pinky
+and puts Backspace on the right pinky (v15). System puts the bootloader on the left pinky
 and leaves the right pinky blank. QWERTY,
-Canary, and Adjust leave them transparent, so the left stays Esc/Hyper
-and the right stays Quopostrokey / exponential Backspace.
+Canary, and Adjust leave them transparent, so the left stays Esc/Shift
+and the right stays Backspace (v17).
 
 ## Combos
 
-50 ms, alpha layers only (Base, QWERTY, Canary), except sticky Nav.
+30 ms and 150 ms prior idle (v18; the outer pinkies 35 ms, L+U+Y 70 ms), alpha layers only (Base,
+QWERTY, Canary), except sticky Nav and I+O Backspace (every layer, v15).
 Positions follow Colemak-DH, including while QWERTY or Canary is active.
 The Mac column is the keymap before the swap. Windows mode is the boot
 default; see Mac and Windows.
@@ -623,15 +735,15 @@ default; see Mac and Windows.
 | X D | Clipboard history, Alt+Shift+Cmd+Space | Win+V |
 | Z D | Paste without formatting, Cmd+Shift+V | Ctrl+Shift+V |
 | Z V | Select all, Cmd+A | Ctrl+A |
-| . / | ? | same |
+| . ' (positions 29 30, v17) | ? | same |
 | , . | _ | same |
 | U Y | - (a roll is the adaptive `UE` instead) | same |
-| Y ; | Backspace. Hold both keys and the host repeats it. A slower roll types Y then `;` | same |
 | E I | = | same |
 | T G | @ | same |
 | H , | `"` | same |
-| I O | Apostrophe | same |
+| I O | Backspace (v10, was Y+`;`; every layer since v15). Hold both keys and the host repeats it. Needs 150 ms without typing first, so the fast "io" in action and radio stays letters. The combo's own Backspace does not count as typing, so tapping I+O again and again keeps deleting | same |
 | S E | Caps word (the two middle fingers, which are Shift) | same |
+| Esc/Shift + Backspace (20 31, v17) | Caps word (the two outer pinkies) | same |
 | L U Y | Toggle Nav (70 ms, every layer) | same |
 | D . | `<div></div>` | same |
 | R . | `<body></body>` | same |
@@ -641,7 +753,7 @@ Not ported as combos: reset (bootloader key on Adjust and System), the
 four-key sleep chord (Sleep is a key on Adjust and System), F11/F12 (those
 keys are on Nav),
 exclamation from slash+backslash, and the O+quote double-quote chord.
-The right outer pinky is Quopostrokey, and `I+O` types an apostrophe too. `H+,` types `"`.
+The key under `o` taps `'` (v17). `H+,` types `"`.
 
 ## What changed from the Leeloo
 
@@ -659,10 +771,10 @@ column, and both encoders had to move.
 - Left thumbs are Enter/Command, next-sentence/Lower, and Tab/Command+Alt.
   Right thumbs are backtick, Space/Lower, and Delete/Raise. The Leeloo's
   repeat thumb is on Adjust, and play/pause is on Raise.
-- The left outer pinky is Esc/Hyper, `q` is also Hyper, position 21 is
-  Shift (Colemak and QWERTY Z, Canary W), and the right outer pinky is
-  Quopostrokey on tap and exponential Backspace on hold.
-  Backslash is not on a layer key. `H+,` types `"` and `I+O` types an apostrophe.
+- The left outer pinky is Esc/Shift, `q` holds Cmd+Ctrl+Alt, position 21
+  holds Hyper (Colemak and QWERTY Z, Canary W), and the right outer pinky is
+  `'` on tap and Backspace on hold.
+  Backslash is Lower's inner left thumb. `H+,` types `"`.
 - Home-row mods replace the Leeloo's corner modifiers. Ring is Alt, middle
   is Shift, index is Ctrl, and the inner column is Cmd. The left home
   pinky holds Nav. The right home pinky is a plain letter.
@@ -725,8 +837,8 @@ Full write-up: [docs/adaptive-keys-analysis.md](docs/adaptive-keys-analysis.md).
 The second key of a bigram is replaced when it follows its trigger within
 350 ms. The first key is sent immediately. `sv` sends `sc`. `pf` sends `pt`.
 The implemented set is the last enabled QMK rules (2025-07-24): `LJ LK`,
-`JL JU`, `SV SC`, `CX CS`, `PF PT`, `FW FS`, `E/ E,`, `WP WR`, `BW BD`,
-`UY UE`, and `DX DG`. The Leeloo operator-then-`0` rules are not in this
+`JL JU`, `SV SC`, `CX CS`, `PF PT`, `FW FS`, `WP WR`, `BW BD`,
+`UY UE`, and `DX DG`. (`E/ E,` was removed in v13.) The Leeloo operator-then-`0` rules are not in this
 firmware: Lower's `0` is a plain digit. `FW`, not the older `FP` from the
 Leeloo readme.
 
@@ -740,13 +852,16 @@ Ctrl, Alt, and Cmd suppress a substitution. Shift does not.
 4. A fast Esc on the left outer pinky. On the right, a fast tap after a
    letter types `'`, and a fast tap after Space types `""` with the cursor
    between the quotes. Hold that pinky and Backspace speeds up until you
-   let go. A paused hold of the left pinky plus a letter is Hyper:
-   Ctrl+Alt+Shift+Cmd in Mac mode and in Windows mode.
+   let go. Hold the left pinky and a letter is Shifted. After a short
+   pause, hold `z` and a right-hand key for Hyper (Ctrl+Alt+Shift+Cmd), or
+   `q` for Cmd+Ctrl+Alt, in Mac mode and in Windows mode.
 5. Enter on the outer left thumb, Command while it is held. On Raise that
-   same thumb is Cmd+Enter, or Ctrl+Enter in Windows mode. Next sentence/Lower
+   same thumb is Cmd+Enter, or Ctrl+Enter in Windows mode. One-shot Shift/Lower
    on the middle left thumb, Space/Lower on the middle right.
-   Tab on the inner left thumb, Command+Alt while it is held (Win+Alt in
-   Windows mode). Backtick, then Delete/Raise, on the other right thumbs.
+   Tab on the inner left thumb, Alt while it is held (v13). `/` on the
+   inner right thumb, Command+Alt while it is held (Win+Alt in Windows
+   mode), then Delete/Raise on the outer right thumb. Backspace is the
+   key under `o`.
    Hold `a` and a right-hand arrow for Nav from the pinky.
 6. A same-hand roll (`as` on QWERTY, `ar` on Colemak) stays letters. Hold
    `g` or `m` after a short pause, then a key on the other hand: that is

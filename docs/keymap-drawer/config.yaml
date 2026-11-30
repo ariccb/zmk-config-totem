@@ -1,0 +1,62 @@
+parse_config:
+  raw_binding_map:
+    '&ak_w': W
+    '&ak_f': F
+    '&ak_p': P
+    '&ak_j': J
+    '&ak_l': L
+    '&ak_y': Y
+    '&ak_x': X
+    '&ak_v': V
+    '&hyper': Hyper
+    '&hyp_l LS(LC(LA(LGUI))) Z': {t: Z, h: Hyper}
+    '&hyp_l LC(LA(LGUI)) Q': {t: Q, h: Cmd+Ctl+Alt}
+    '&mt_w LS(LC(LA(LGUI))) 0': {t: W, h: Hyper}
+    '&bspc_hold': ⌫ rpt
+    '&os_galt': Cmd+Alt
+    '&os_redo': Redo
+    '&os_clip': Clipboard
+    '&caps_word': Caps Word
+    '&nav_lock 4': Nav lock
+    '&console_log': console.log
+    '&html_div': <div>
+    '&html_body': <body>
+    '&sys_reset': Reset
+    '&bootloader': Boot
+    '&os_back': Back
+    '&os_win': Win mode
+    '&os_mac': Mac mode
+    '&os_tab_prev': Prev tab
+    '&os_wleft': {t: ←, h: 'Win Alt: word'}
+    '&os_wright': {t: →, h: 'Win Alt: word'}
+    '&hyp_l LS(LC(LA(LGUI))) AT': {t: '@', h: Hyper}
+    '&hyp_l LC(LA(LGUI)) EXCL': {t: '!', h: Cmd+Ctl+Alt}
+    '&os_tab_next': Next tab
+    '&os_switch': App switch
+    '&os_selword': Sel word
+    '&os_selline': Sel line
+    '&os_fwd_br': Fwd
+    '&os_fwd': Fwd
+    '&os_enter': Cmd+Enter
+    '&os_apps': {t: Apps, s: '⌃↓ · Win+Tab'}
+    '&os_ac': OS auto
+    '&msc SCRL_UP': Whl ↑
+    '&msc SCRL_DOWN': Whl ↓
+    '&mmv MOVE_UP': M ↑
+    '&mmv MOVE_DOWN': M ↓
+    '&mmv MOVE_LEFT': M ←
+    '&mmv MOVE_RIGHT': M →
+    '&mkp MB1': LClk
+    '&mkp MB2': RClk
+    '&mkp MB3': MClk
+    '&key_repeat': Repeat
+    '&braces_ang': <>
+    '&braces2_curly': '{{}}'
+    '&braces2': '[]'
+    '&braces': '()'
+    '&arrow_shift': '=>'
+    '&arrow': '->'
+draw_config:
+  key_h: 56
+  combo_w: 26
+  combo_h: 20

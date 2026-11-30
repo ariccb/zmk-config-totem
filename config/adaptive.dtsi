@@ -83,12 +83,7 @@
             uy { trigger-keys = <U>; max-prior-idle-ms = <350>; bindings = <&kp E>; };
         };
 
-        ak_sl: ak_sl {
-            compatible = "zmk,behavior-adaptive-key";
-            #binding-cells = <0>;
-            bindings = <&kp FSLH>;
-            /* E/ -> E, */
-            e_comma { trigger-keys = <E>; max-prior-idle-ms = <350>; bindings = <&kp COMMA>; };
-        };
+        /* v13: ak_sl (E/ -> E,) removed. Position 30 is Backspace now
+         * and / is the right inner thumb, a plain hold-tap. */
     };
 };
