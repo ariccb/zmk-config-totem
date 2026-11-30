@@ -675,6 +675,17 @@
             key-positions = <18 19>;
             bindings = <&kp BSPC>;
         };
+        /* v26.8: Lower 6 + - (same positions, 18 and 19) is Backspace.
+         * The key under O is / on Lower, so deleting while Lower is held
+         * is this chord. Same window as I+O. &kp holds Backspace while
+         * both keys are down, so the host repeats it. */
+        combo_bspc_lower {
+            timeout-ms = <30>;
+            require-prior-idle-ms = <150>;
+            layers = <LOWER>;
+            key-positions = <18 19>;
+            bindings = <&kp BSPC>;
+        };
         combo_equal {
             timeout-ms = <30>;
             require-prior-idle-ms = <150>;
@@ -802,14 +813,14 @@
                  * Enter/Cmd, one-shot Shift/Lower (was Enter, Shift, Tab). */
                 /* v22: taps swapped, holds kept: outer one-shot Shift/Alt,
                  * middle Enter/Cmd, inner Tab/Lower. */
-                &mt LALT TAB  &mt LGUI ENTER  &ns_lower LOWER LSHFT  /* v26.1: outer Tab/Alt again (v26 had /); one-shot Shift/Lower inner */
+                &mt LALT FSLH  &mt LGUI ENTER  &ns_lower LOWER LSHFT  /* v26.8: outer tap / (was Tab); Alt hold stays. Inner still one-shot Shift/Lower */
                 /* v21.4: right thumbs, inner to outer: / with hold Raise,
                  * Space/Lower, Delete with hold Cmd+Alt (Win+Alt on Windows). */
                 /* v22: inner Delete/Raise, Space/Lower, outer / with hold
                  * Cmd+Alt (Win+Alt on Windows). */
                 /* v25: inner Backspace/Raise, Space/Lower, outer Delete with hold
                  * Cmd+Alt (Win+Alt on Windows). */
-                &lt RAISE FSLH  &lt LOWER SPACE  &os_galt_tab 0 DEL  /* v26.1: right inner thumb is / (hold Raise), was Backspace */
+                &lt RAISE TAB  &lt LOWER SPACE  &os_galt_tab 0 DEL  /* v26.8: right inner tap Tab (was /); Raise hold stays */
             >;
         };
 
@@ -866,13 +877,16 @@
                 &kp STAR  &kp N7  &kp N8  &kp N9  &kp COLON
                 &kp HASH  &hrm_l LALT LBKT  &hrm_l LSHFT LPAR  &hrm_l LGUI RPAR  &hrm_in_l LCTRL RBKT
                 &hrm_in_r RCTRL AMPS  &hrm_r RGUI N4  &hrm_r RSHFT N5  &hrm_r RALT N6  &kp MINUS
-                &kp GRAVE  &hyp_l LS(LC(LA(LGUI))) AT  &kp DLLR  &kp LBRC  &kp RBRC  &kp PRCNT
-                &kp N0  &kp N1  &kp N2  &kp N3  &kp BSPC  &kp PLUS
+                &kp TILDE  &hyp_l LS(LC(LA(LGUI))) AT  &kp DLLR  &kp LBRC  &kp RBRC  &kp PRCNT
+                &kp N0  &kp N1  &kp N2  &kp N3  &kp FSLH  &kp PLUS
                 /* v26: outer pinky ` (was |); under O Backspace (was /); - and + swapped (+ outer right).
                  * Left thumbs ~ | \ (was ~ \ Space); inner \ works when Lower is held on the right Space thumb.
-                 * Right inner thumb / (was `). */
-                &kp TILDE  &kp PIPE  &kp BSLH
-                &kp FSLH  &kp N0  &kp DOT
+                 * Right inner thumb / (was `).
+                 * v26.8, Lower only: under O is / (was Backspace; 6+- combo deletes).
+                 * Far-left key is ~ (was `). Left outer thumb is / (was ~).
+                 * Right inner thumb is ` (was /). | and \ stay. */
+                &kp FSLH  &kp PIPE  &kp BSLH
+                &kp GRAVE  &kp N0  &kp DOT
             >;
         };
 
