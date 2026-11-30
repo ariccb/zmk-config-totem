@@ -80,8 +80,9 @@
             #binding-cells = <0>;
             bindings = <&kp Y>;
             /* UY -> UE, except after B or G so buy/guy keep uy.
-             * "guess"/"guest" start as "guys"; the next S or T is
-             * corrected by autocorrect (guyss -> guess, guyst -> guest). */
+             * "guess"/"guest" start as "guys"; a contiguous next S or T
+             * is corrected by autocorrect (guyss -> guess, guyst -> guest).
+             * A space or other non-letter after "guys" ends that typo. */
             uy {
                 trigger-keys = <U>;
                 except-pre-trigger-keys = <B G>;
