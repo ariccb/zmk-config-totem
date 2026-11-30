@@ -55,6 +55,8 @@ struct trigger_cfg {
     struct binding_list bindings;
     size_t trigger_keys_len;
     const struct zmk_key_param trigger_keys[CONFIG_ZMK_ADAPTIVE_KEY_MAX_TRIGGER_CONDITIONS];
+    size_t except_pre_keys_len;
+    const struct zmk_key_param except_pre_keys[CONFIG_ZMK_ADAPTIVE_KEY_MAX_TRIGGER_CONDITIONS];
     int min_idle_ms;
     int max_idle_ms;
     bool delete_prior;
@@ -76,8 +78,19 @@ struct behavior_adaptive_key_data {
 
 // Global state.
 struct zmk_key_param last_keycode;
+struct zmk_key_param pre_prior_keycode;
 int64_t last_timestamp;
 bool last_keycode_is_dead;
+
+static void ak_shift_history(struct zmk_key_param key, int64_t timestamp) {
+    pre_prior_keycode = last_keycode;
+    last_keycode = key;
+    last_timestamp = timestamp;
+}
+
+static bool keys_same_id(const struct zmk_key_param *key, const struct zmk_key_param *other) {
+    return key->page == other->page && key->id == other->id;
+}
 
 static inline int press_adaptive_key_behavior(const struct behavior_adaptive_key_data *data,
                                               struct zmk_behavior_binding_event *event) {
@@ -137,6 +150,14 @@ static bool trigger_is_true(const struct trigger_cfg *trigger,
 
     for (int i = 0; i < trigger->trigger_keys_len; i++) {
         if (keys_are_equal(&trigger->trigger_keys[i], &last_keycode, trigger->strict_modifiers)) {
+            /* v26.5: skip the substitution when the key before the trigger
+             * is listed (U+Y stays Y after B or G). Compare usage ids only
+             * so Shift+B still inhibits. */
+            for (int j = 0; j < trigger->except_pre_keys_len; j++) {
+                if (keys_same_id(&trigger->except_pre_keys[j], &pre_prior_keycode)) {
+                    return false;
+                }
+            }
             data->pressed_bindings = &trigger->bindings;
             return true;
         }
@@ -154,8 +175,7 @@ static void remember_physical_key(const struct behavior_adaptive_key_config *con
         return;
     }
 
-    last_keycode = ZMK_KEY_PARAM_DECODE(config->default_binding.bindings[0].param1);
-    last_timestamp = timestamp;
+    ak_shift_history(ZMK_KEY_PARAM_DECODE(config->default_binding.bindings[0].param1), timestamp);
     last_keycode_is_dead = false;
 }
 
@@ -275,8 +295,7 @@ static int adaptive_key_keycode_state_changed_listener(const zmk_event_t *eh) {
         return ZMK_EV_EVENT_BUBBLE;
     }
 
-    last_keycode = key;
-    last_timestamp = ev->timestamp;
+    ak_shift_history(key, ev->timestamp);
 
     last_keycode_is_dead = is_dead(&key) && !last_keycode_is_dead;
     if (last_keycode_is_dead) {
@@ -306,11 +325,22 @@ static int behavior_adaptive_key_init(const struct device *dev) {
         .bindings = {LISTIFY(DT_PROP_LEN(n, bindings), ZMK_KEYMAP_EXTRACT_BINDING, (, ), n)},      \
     }
 
+#define PROP_EXCEPT_PRE(n)                                                                         \
+    COND_CODE_1(DT_NODE_HAS_PROP(n, except_pre_trigger_keys),                                      \
+                (DT_PROP_LEN(n, except_pre_trigger_keys)), (0))
+
+#define PROP_EXCEPT_PRE_KEYS(n)                                                                    \
+    COND_CODE_1(DT_NODE_HAS_PROP(n, except_pre_trigger_keys),                                      \
+                (LISTIFY(DT_PROP_LEN(n, except_pre_trigger_keys), KEY_TRIGGER_ITEM, (, ), n,        \
+                         except_pre_trigger_keys)), )
+
 #define PROP_TRIGGERS(n, prop)                                                                     \
     {                                                                                              \
         .bindings = TRANSFORMED_BINDINGS(n),                                                       \
         .trigger_keys_len = DT_PROP_LEN(n, prop),                                                  \
         .trigger_keys = {LISTIFY(DT_PROP_LEN(n, prop), KEY_TRIGGER_ITEM, (, ), n, prop)},          \
+        .except_pre_keys_len = PROP_EXCEPT_PRE(n),                                                 \
+        .except_pre_keys = {PROP_EXCEPT_PRE_KEYS(n)},                                              \
         .min_idle_ms = DT_PROP(n, min_prior_idle_ms),                                              \
         .max_idle_ms = DT_PROP(n, max_prior_idle_ms),                                              \
         .strict_modifiers = DT_PROP(n, strict_modifiers),                                          \

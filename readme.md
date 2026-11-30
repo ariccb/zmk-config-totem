@@ -18,15 +18,14 @@ Hardware and the build guide: <https://github.com/GEIGEIGEIST/totem>
 ![TOTEM layout](/docs/images/TOTEM_layout.svg)
 
 The diagram is drawn from `config/totem.keymap` with keymap-drawer (see
-[docs/keymap-drawer](docs/keymap-drawer/README.md)). Layout version: v26.3,
-with a v26.4 combo fix.
+[docs/keymap-drawer](docs/keymap-drawer/README.md)). Layout version: v26.5.
 
-Current layout (v26.3 / v26.4): the key under O (position 30) is Backspace
+Current layout (v26.5): the key under O (position 30) is Backspace
 on Colemak, Lower, Raise, and Nav. `/` is the right inner thumb (35, hold
-Raise). The `?` combo is period + Backspace, positions 29 30. v25 had
-moved Backspace to the right inner thumb and pointed the combo at 29 35;
-v26 moved Backspace back under O, and v26.4 points the combo at that key
-again.
+Raise). The `?` combo is period + Backspace, positions 29 30. U+Y types
+`ue` by default, and `uy` when the previous letter was B or G (buy, guy).
+After `guys`, a following S becomes `guess` and a following T becomes
+`guest` (so `guessing` works).
 
 
 v18 changes: letter combos misfired on rolls (e then i gave `=`). Every

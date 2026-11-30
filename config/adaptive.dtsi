@@ -79,8 +79,15 @@
             compatible = "zmk,behavior-adaptive-key";
             #binding-cells = <0>;
             bindings = <&kp Y>;
-            /* UY -> UE */
-            uy { trigger-keys = <U>; max-prior-idle-ms = <350>; bindings = <&kp E>; };
+            /* UY -> UE, except after B or G so buy/guy keep uy.
+             * "guess"/"guest" start as "guys"; the next S or T is
+             * corrected by autocorrect (guyss -> guess, guyst -> guest). */
+            uy {
+                trigger-keys = <U>;
+                except-pre-trigger-keys = <B G>;
+                max-prior-idle-ms = <350>;
+                bindings = <&kp E>;
+            };
         };
 
         /* v13: ak_sl (E/ -> E,) removed. Position 30 is Backspace now

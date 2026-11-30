@@ -498,3 +498,7 @@ verticies     -> vertices
 whereever     -> wherever
 wherre        -> where
 wierd         -> weird
+## v26.5: U+Y after G stays "uy", so typing "guess" / "guest" first
+## produces "guys". The next S or T corrects it. "guys" alone is unchanged.
+guyss         -> guess
+guyst         -> guest
